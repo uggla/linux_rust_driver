@@ -21,6 +21,8 @@
       .reveal li { margin:.45em 0; }
       .reveal pre { width:100%; font-size:21px; line-height:1.4; box-shadow:none; }
       .reveal pre code { padding:20px; max-height:400px; }
+      .reveal pre.registration-code { font-size:19px; }
+      .reveal .registration-boundary { font-size:.65em; margin:14px 0 0; text-align:left; }
       .reveal section img { border:0; box-shadow:none; background:transparent; }
       .reveal table { font-size:.77em; }
       .reveal th,.reveal td { padding:.35em .55em; }
@@ -276,11 +278,11 @@
           <pre><code class="language-c" data-trim>struct RGBLedState {
     SysBusDevice parent_obj;
     MemoryRegion mmio;
-    uint8_t red;
-    uint8_t green;
-    uint8_t blue;
-    // Fade, IRQ and transport fields omitted.
-};</code></pre><p>Offsets describe the interface. Fields hold the state.</p>
+    // Color being prepared by register writes
+    uint8_t red, green, blue;
+    // Color currently shown by the LED
+    uint8_t applied_red, applied_green, applied_blue;
+};</code></pre><p><code>APPLY</code> copies the prepared color into the displayed color.</p>
           <aside class="notes"><p>[RENÉ] 30 seconds · 07:40–08:10 cumulative.</p><p>Excerpt from device/qemu/rgb-led.c. The enum on the previous slide defines bus offsets; this struct is QEMU internal state, not a packed register layout. MemoryRegion connects accesses to the read/write callbacks. APPLY is a command and has no stored field; reading it returns zero. Stage-06 state and host observation fields are omitted. [PASSAGE] René shows how a bus write changes this state.</p></aside>
         </section>
 
@@ -388,13 +390,13 @@ devmem 0x090d000c 32 0x01</code></pre><p>Observe: the circle turns red.</p>
           <aside class="notes"><p>[RENÉ] 45 seconds · 12:00–12:45 cumulative.</p><p>A syscall is a controlled entry into the kernel. The VFS is Linux’s common file interface. The shell opens /dev/rgb, so Linux calls rgb_open. Then the shell writes seven bytes including the newline. Linux calls rgb_write, which copies those bytes from user memory. Stage 01 registers open and write. Character drivers can also provide a read callback when needed.</p></aside>
         </section>
 
-        <section data-duration="30" data-stage="01" data-speaker="René">
+        <section data-duration="20" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Major and minor identify the destination</h2>
           <div class="flow"><div class="card user"><img class="concept-icon" src="images/illustrations/file.svg" alt="">/dev/rgb</div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/module.svg" alt="">major<br>registered driver</div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/led.svg" alt="">minor 0<br>one device</div></div><p class="takeaway"><code>mknod</code> creates that association.</p>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 12:45–13:15 cumulative.</p><p>Explain why the pathname alone is not enough. Major is dynamically allocated; read /proc/devices rather than assume 240. Create the node once in the demonstration session; recreate only if the major changes or the VM reboots.</p></aside>
+          <aside class="notes"><p>[RENÉ] 20 seconds · 12:45–13:05 cumulative.</p><p>Explain why the pathname alone is not enough. Major is dynamically allocated; read /proc/devices rather than assume 240. Create the node once in the demonstration session; recreate only if the major changes or the VM reboots.</p></aside>
         </section>
 
-        <section data-duration="20" data-stage="01" data-speaker="René">
+        <section data-duration="15" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p>
           <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div>
           <h2>Inside the RGB driver</h2>
@@ -409,33 +411,86 @@ devmem 0x090d000c 32 0x01</code></pre><p>Observe: the circle turns red.</p>
             </tbody>
           </table>
           <p class="takeaway">At this stage, the requested color appears in the kernel log.</p>
-          <aside class="notes"><p>[RENÉ] 20 seconds · 13:15–13:35 cumulative.</p><p>Use this as a map of the Rust code. Start with load and unload, then trace a write from rgb_write to copy_and_parse. The next slides zoom in on registration, the copy from user space and cleanup.</p></aside>
+          <aside class="notes"><p>[RENÉ] 15 seconds · 13:05–13:20 cumulative.</p><p>Use this as a map of the Rust code. Start with load and unload, then trace a write from rgb_write to copy_and_parse. The next slides zoom in on registration, the copy from user space and cleanup.</p></aside>
         </section>
 
         <section data-duration="40" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Register the device and its callbacks</h2>
-          <pre><code class="language-rust" data-trim>raw_fops.open = Some(rgb_open);
+          <pre class="registration-code"><code class="language-rust" data-trim>// Tell Linux which functions handle open and write.
+raw_fops.open = Some(rgb_open);
 raw_fops.write = Some(rgb_write);
+// Allocate the callback table so Linux can keep a pointer to it.
 let fops = KBox::new(raw_fops, GFP_KERNEL)?;
-bindings::alloc_chrdev_region(
-    &amp;mut dev, 0, 1, c_str!(&quot;rgb&quot;).as_char_ptr());
-bindings::cdev_init(cdev_ptr, ptr::from_ref(&amp;*fops));
-bindings::cdev_add(cdev_ptr, dev, 1);</code></pre><p class="snippet">Excerpts from RgbModule::init · allocations, unsafe blocks and error handling omitted</p><p>Allocate a number → attach operations → publish the device.</p>
-          <aside class="notes"><p>[RENÉ] 40 seconds · 13:35–14:15 cumulative.</p><p>Explain the three steps, not every C type. module! connects loading the module to RgbModule::init. The operations table assigns open/write callbacks; KBox gives it a stable allocated address. alloc_chrdev_region allocates the major/minor range, cdev_init associates the table, cdev_add makes that range callable. The actual source allocates cdev, wraps C calls in unsafe with safety comments, checks all return values and unwinds failures. These are separated source excerpts, not a standalone safe function. mknod remains a separate step to create the user-visible path. [PASSAGE] René follows the bytes into the write callback.</p></aside>
+// Reserve a major/minor number for one device.
+to_result(unsafe {
+    bindings::alloc_chrdev_region(
+        &amp;mut dev, 0, 1, c_str!(&quot;rgb&quot;).as_char_ptr())
+})?;
+// Attach the operations table to the character device.
+unsafe { bindings::cdev_init(cdev_ptr, ptr::from_ref(&amp;*fops)) };
+// Register the character device under that number.
+let add_result =
+    to_result(unsafe { bindings::cdev_add(cdev_ptr, dev, 1) });</code></pre>
+          <p class="snippet">Excerpts from RgbModule::init · device allocation and rollback omitted</p>
+          <p class="registration-boundary">
+            <strong>Rust → C:</strong> The bindings call Linux’s C API. We must follow the kernel’s rules for pointers and lifetimes.<br>
+            <strong>C → Rust:</strong> Linux calls <code>rgb_open</code> and <code>rgb_write</code>. They can use Rust ownership and safe abstractions such as <code>UserSlice</code> for copying input.
+          </p>
+          <aside class="notes"><p>[RENÉ] 40 seconds · 13:20–14:00 cumulative.</p><p>Explain the three steps, not every C type. module! connects loading the module to RgbModule::init. The operations table assigns open/write callbacks; KBox gives it a stable allocated address. alloc_chrdev_region allocates the major/minor range, cdev_init associates the table, cdev_add makes that range callable. The actual source allocates cdev, wraps C calls in unsafe with safety comments, checks all return values and unwinds failures. These are separated source excerpts, not a standalone safe function. mknod remains a separate step to create the user-visible path.</p><p>[PASSAGE] René follows the bytes into the write callback.</p></aside>
         </section>
 
-        <section data-duration="30" data-stage="01" data-speaker="René">
-          <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>User memory needs a checked copy</h2>
-          <pre><code class="language-rust" data-trim>let user_ptr = UserPtr::from_ptr(user_buffer.cast_mut().cast());
+        <section data-duration="20" data-stage="01" data-speaker="René">
+          <p class="eyebrow">Stage 01 · Character device</p>
+          <div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div>
+          <h2><code>rgb_write</code> handles the write</h2>
+          <pre><code class="language-rust" data-trim>match copy_and_parse(user_buffer, count) {
+    Ok((red, green, blue)) =&gt; {
+        pr_info!("requested color r={} g={} b={}\n",
+                 red, green, blue);
+        count as isize
+    }
+    Err(error) =&gt; error.to_errno() as isize,
+}</code></pre>
+          <p class="snippet">Simplified callback body · invalid format logging omitted</p>
+          <p>Linux gets the number of bytes accepted or a negative error code.</p>
+          <aside class="notes"><p>[RENÉ] 20 seconds · 14:00–14:20 cumulative.</p><p>The shell opens /dev/rgb first, then Linux calls rgb_write with the user's buffer pointer and its length. At stage 01, a successful write logs the color and returns count. Next, show how copy_and_parse copies the input before parsing.</p></aside>
+        </section>
+
+        <section data-duration="20" data-stage="01" data-speaker="René">
+          <p class="eyebrow">Stage 01 · Character device</p>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div>
+          <h2><code>copy_and_parse</code> brings the bytes into the kernel</h2>
+          <pre><code class="language-rust" data-trim>if count &gt; MAX_INPUT_SIZE {
+    return Err(EINVAL);
+}
+let mut buffer = [0_u8; MAX_INPUT_SIZE];
+let user_ptr =
+    UserPtr::from_ptr(user_buffer.cast_mut().cast::&lt;c_void&gt;());
 let mut reader = UserSlice::new(user_ptr, count).reader();
-reader.read_slice(&amp;mut buffer[..count])?;</code></pre><p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p><p>Copy first. Validate the color next.</p>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 14:15–14:45 cumulative.</p><p>This is after count was checked against buffer size. Explain &amp;: borrowing an existing value; ? propagates a failure. A user pointer is not safe to dereference directly. The helper performs a checked copy. Avoid teaching generic lifetime notation here.</p></aside>
+reader.read_slice(&amp;mut buffer[..count])?;
+
+parse_color(&amp;buffer[..count]).ok_or(EINVAL)</code></pre>
+          <p><code>UserSlice</code> wraps the unsafe memory access in a safe Rust API.<br>The copy returns an error if the user address is inaccessible.</p>
+          <aside class="notes"><p>[RENÉ] 20 seconds · 14:20–14:40 cumulative.</p><p>The helper accepts at most 16 bytes. UserSlice reads from the application's memory into a kernel buffer through Linux's user access helpers. The question mark propagates a copy error. The parser sees only the copied bytes.</p></aside>
         </section>
 
-        <section data-duration="15" data-stage="01" data-speaker="René">
-          <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Rust helps us own the resources</h2>
-          <p>Acquire a resource → keep its owner alive.</p><p><code>Drop</code> releases it when that owner goes away.</p><p class="muted"><code>unsafe</code> marks obligations at the C interface.</p>
-          <aside class="notes"><p>[RENÉ] 15 seconds · 14:45–15:00 cumulative.</p><p>Explain ownership as responsibility for cleanup, not a Rust language lecture. The manual cdev registration has unsafe C boundaries; Rust does not automatically prove arbitrary C pointer lifetimes. Full registration and unwind paths stay in the repository. [PASSAGE] Cyril loads and uses the stage-01 module.</p></aside>
+        <section data-duration="20" data-stage="01" data-speaker="René">
+          <p class="eyebrow">Stage 01 · Character device</p>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div>
+          <h2><code>parse_color</code> turns hex into RGB</h2>
+          <pre><code class="language-rust" data-trim>let input = trim_ascii_whitespace(input);
+let digits = input.strip_prefix(b"#").unwrap_or(input);
+if digits.len() != 6 {
+    return None;
+}
+Some((
+    parse_byte(&amp;digits[0..2])?,
+    parse_byte(&amp;digits[2..4])?,
+    parse_byte(&amp;digits[4..6])?,
+))</code></pre>
+          <p><code>FF0000</code> → <code>FF | 00 | 00</code> → RGB <code>(255, 0, 0)</code></p>
+          <p class="muted"><strong>Device-specific logic, like parsing colors, can be written in safe Rust.</strong><br>Slice bounds checks prevent out-of-bounds memory access.</p>
+          <aside class="notes"><p>[RENÉ] 20 seconds · 14:40–15:00 cumulative.</p><p>When the shell writes, rgb_write calls copy_and_parse. That helper uses UserSlice to copy the bytes into kernel memory before calling the parser. The parser trims whitespace, including the newline from echo, and accepts an optional #. Each pair of hex digits gives one channel. If a pair is invalid, ? returns None, and copy_and_parse turns it into EINVAL.</p></aside>
         </section>
 
         <section data-duration="120" data-stage="01" data-speaker="Cyril" class="demo" data-demo="01">
@@ -455,26 +510,41 @@ echo 00FF00 &gt; /dev/rgb</code></pre><p>Observe: Linux logs green. The LED stay
         </section>
 
         <section data-duration="30" data-stage="02" data-speaker="René">
-          <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>A physical address is not a Rust pointer</h2>
-          <img class="visual-diagram" src="images/illustrations/mmio-map.svg" alt="Kernel MMIO mapping connected to physical RGB device registers"><p class="takeaway">Map the device before accessing its registers.</p>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 17:30–18:00 cumulative.</p><p>MMIO means memory-mapped input/output: device operations appear at addresses. The kernel must establish a suitable mapping and reserve the resource.</p></aside>
+          <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>The kernel uses virtual addresses</h2>
+          <img class="visual-diagram" src="images/illustrations/mmio-map.svg" alt="The MMU translates a kernel virtual address to a physical RGB register address">
+          <p>The driver maps the device’s physical range into kernel virtual memory.<br>The MMU translates each access to the corresponding physical address.</p>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 17:30–18:00 cumulative.</p><p>The diagram shows the bounds of the 48-bit ARM64 kernel virtual address range. Start from the board’s physical address, 0x090d0000. The driver asks Linux to map that range with ioremap and gets a kernel virtual base. When the driver writes at that virtual base plus 0x0c, the CPU’s Memory Management Unit (MMU) uses the mapping to translate it to 0x090d000c. The system bus routes the write to APPLY. Next, show how the driver reserves and maps the range.</p></aside>
         </section>
 
         <section data-duration="60" data-stage="02" data-speaker="René">
           <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Reserve, then map</h2>
-          <pre><code class="language-rust" data-trim>let resource = bindings::request_mem_region(
+          <pre><code class="language-rust" data-trim>const RGB_MMIO_BASE: usize = 0x090d0000;
+const RGB_MMIO_SIZE: usize = 0x1000; // 4 KiB
+
+// Claim the physical range for this driver.
+let resource = bindings::request_mem_region(
     RGB_MMIO_BASE as _, RGB_MMIO_SIZE as _,
     c_str!(&quot;rgb&quot;).as_char_ptr());
-let base = bindings::ioremap(RGB_MMIO_BASE as _, RGB_MMIO_SIZE);</code></pre><p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p><p class="muted">Stage 02: physical base fixed in the driver.</p>
+
+// Map that range and get its kernel virtual base address.
+let base = bindings::ioremap(RGB_MMIO_BASE as _, RGB_MMIO_SIZE);</code></pre>
+          <p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p>
+          <p class="muted"><code>base</code> holds the kernel virtual address returned by <code>ioremap</code>.<br>Example: <code>0xffff800081200000</code>.</p>
           <aside class="notes"><p>[RENÉ] 60 seconds · 18:00–19:00 cumulative.</p><p>Excerpt is inside the unsafe C boundary; errors and cleanup omitted. Reserve prevents resource conflicts, map gives a kernel virtual address. The stage uses base 0x090d0000 and a 0x1000 mapping; the peripheral window itself is 0x100. Do not confuse those sizes. Drop unmaps and releases.</p></aside>
         </section>
 
         <section data-duration="60" data-stage="02" data-speaker="René">
           <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>The order is the protocol</h2>
-          <pre><code class="language-rust" data-trim>bindings::writel(red as u32, self.register(RGB_REG_RED));
-bindings::writel(green as u32, self.register(RGB_REG_GREEN));
-bindings::writel(blue as u32, self.register(RGB_REG_BLUE));
-bindings::writel(1, self.register(RGB_REG_APPLY));</code></pre><p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p><p class="takeaway">Prepare all three channels. Apply last.</p>
+          <pre><code class="language-rust" data-trim>// register(offset) gives the mapped virtual base + offset.
+unsafe {
+    // Prepare the color with three 32-bit MMIO writes.
+    bindings::writel(red as u32, self.register(RGB_REG_RED));
+    bindings::writel(green as u32, self.register(RGB_REG_GREEN));
+    bindings::writel(blue as u32, self.register(RGB_REG_BLUE));
+
+    // Make the prepared color visible.
+    bindings::writel(1, self.register(RGB_REG_APPLY));
+}</code></pre><p class="snippet">Excerpt from the stage 02 driver</p><p class="takeaway">Prepare all three channels. Apply last.</p>
           <aside class="notes"><p>[RENÉ] 60 seconds · 19:00–20:00 cumulative.</p><p>MMIO is not ordinary RAM: use kernel I/O helpers. The Rust cast as u32 widens channel values for 32-bit accesses. Do not explain memory-barrier taxonomy. [PASSAGE] Cyril makes the LED change through /dev/rgb.</p></aside>
         </section>
 
