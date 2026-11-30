@@ -32,6 +32,11 @@
       .flow { display:flex; gap:14px; align-items:center; justify-content:center; margin:40px 0; }
       .card { flex:1; padding:22px 14px; border:3px solid #b7b7b7; border-radius:12px; background:#ffffff70; font-size:.8em; }
       .card.user { border-color:var(--user); } .card.kernel { border-color:var(--kernel); } .card.hardware { border-color:var(--hardware); }
+      .driver-flow .card { align-self:stretch; }
+      .driver-flow .zone-label { display:block; font-size:.72em; font-weight:bold; margin:0 0 18px; padding-bottom:10px; border-bottom:2px solid currentColor; }
+      .driver-flow .user .zone-label { color:var(--user); }
+      .driver-flow .kernel .zone-label { color:var(--kernel); }
+      .driver-flow .hardware .zone-label { color:var(--hardware); }
       .arrow { font-size:1.1em; flex:none; }
       .big { font-size:1.5em; margin:50px 0 35px; }
       .muted { color:#656565; font-size:.7em; }
@@ -42,7 +47,7 @@
       .demo .flow { margin:24px 0; }
       .columns { display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:center; }
       .bio { font-size:.65em; text-align:left; }
-      .bio-image { height:180px; }
+      .bio-image { height:280px; width:220px; object-fit:cover; object-position:50% 20%; border-radius:10px; }
       .led { width:130px; height:130px; border-radius:50%; background:#e62020; border:3px solid #777; margin:30px auto; }
       .led.black { background:#000; }
       .link { font-size:.65em; }
@@ -57,6 +62,14 @@
       .reveal .concept-icon { display:block; width:110px; height:92px; margin:0 auto 12px; object-fit:contain; }
       .flow .card { min-width:0; }
       .reveal .visual-diagram { display:block; width:100%; max-height:310px; margin:28px auto 20px; object-fit:contain; }
+      .demo-rhythm { display:grid; grid-template-columns:1.04fr 1fr; gap:38px; align-items:center; padding:24px; border-radius:20px; background:#242d2b; color:#f8f3e5; text-align:left; }
+      .demo-rhythm-screen { padding:12px; border:2px solid #596860; border-radius:18px; background:#131917; }
+      .reveal .demo-rhythm-screen img { display:block; width:100%; max-width:none; max-height:310px; margin:0; border-radius:9px; object-fit:contain; }
+      .reveal .demo-rhythm-lines { margin:0; font-size:1.12em; font-weight:bold; }
+      .demo-rhythm-lines span { display:block; padding:12px 0; }
+      .demo-rhythm-lines span + span { border-top:1px solid #596860; }
+      .demo-rhythm-lines span:nth-child(2) { color:#b5edbf; }
+      .demo-rhythm-lines small { display:block; margin-top:4px; color:#f8f3e5; font-size:.56em; font-weight:normal; }
       .illustrated-columns { display:grid; grid-template-columns:210px 1fr; gap:42px; align-items:center; text-align:left; }
       .illustrated-columns p { font-size:.88em; }
       .reveal .project-portrait { display:block; width:190px; height:210px; margin:15px auto; object-fit:contain; }
@@ -65,10 +78,21 @@
       .compact-flow .concept-icon { height:64px; width:80px; }
 
       .vm-launch h2 { margin-bottom:16px; }
-      .vm-launch pre { font-size:17px; line-height:1.28; margin:12px auto; }
+      .vm-launch pre { font-size:16px; line-height:1.25; margin:12px auto; }
       .vm-launch pre code { padding:12px; }
-      .reveal .vm-launch .board-overview { height:175px; margin:12px auto; }
+      .reveal .vm-launch .board-overview { height:205px; margin:12px auto; }
+      .vm-launch .boot-image-note { font-size:.62em; margin:8px 0; }
       .vm-launch .source-credit { margin:10px 0; }
+
+      .language-badge { display:inline-flex; align-items:center; justify-content:center; width:80px; height:80px; border-radius:12px; background:var(--user); color:white; font-size:2em; font-weight:bold; }
+      .learning-tools .tool-image { display:block; width:240px; height:170px; margin:12px auto 18px; object-fit:contain; }
+      .learning-tools h3 { margin:8px 0; }
+      .learning-tools p { margin:12px 0; }
+      .device-types { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:35px 0; }
+      .device-types h3 { margin:12px 0; }
+      .device-types p { font-size:.85em; margin:18px 0; }
+      .device-types small { font-size:.72em; }
+      .device-types .selected { border-width:4px; background:#f1ecfa; }
     </style>
   </head>
 
@@ -78,7 +102,7 @@
         <section data-duration="15" data-stage="intro" data-speaker="René">
           <h1>User Space, Kernel, Hardware</h1>
           <h3>Exploring Linux Drivers with Rust</h3><img src="images/snowcamp_logo.png" alt="Snowcamp" width="170"><p>Cyril Marin &amp; René Ribaud</p>
-          <aside class="notes"><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. 42 minutes prepared + 3 minutes margin; Q&amp;A after 45. Approximate lead time: René 25:30 / Cyril 16:30, demos included. Rehearsal required: these are targets, not measured delivery times.</p><table><tr><th>Part</th><th>Total</th><th>Demo</th><th>René</th><th>Cyril</th></tr><tr><td>Introduction</td><td>06:30</td><td>—</td><td>05:00</td><td>01:30</td></tr><tr><td>QEMU</td><td>05:00</td><td>01:30</td><td>02:45</td><td>02:15</td></tr><tr><td>01</td><td>06:00</td><td>02:00</td><td>03:30</td><td>02:30</td></tr><tr><td>02</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>03</td><td>03:00</td><td>01:00</td><td>01:45</td><td>01:15</td></tr><tr><td>04</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>05</td><td>03:00</td><td>01:00</td><td>01:30</td><td>01:30</td></tr><tr><td>06</td><td>09:00</td><td>03:30</td><td>04:45</td><td>04:15</td></tr><tr><td>Conclusion</td><td>01:30</td><td>—</td><td>01:15</td><td>00:15</td></tr><tr><td>Total</td><td>42:00</td><td>12:00</td><td>25:30</td><td>16:30</td></tr></table><p>PRE-FLIGHT: build all stages before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy each built module to /tmp/rgb-01.ko … /tmp/rgb-06.ko and both driver Python clients to /tmp. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. No builds during the talk. Wait for workers to finish and close clients before rmmod. Stage 03 and 05 are optional cuts only after rehearsal; cut their whole blocks and use the transition written in their notes. Demos have explicit stop times and fallback observations; no recordings are assumed available.</p><p>[RENÉ] 15 seconds · 00:00–00:15 cumulative.</p><p>Welcome. Promise one complete trip from a program to hardware and back.</p></aside>
+          <aside class="notes"><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. 42 minutes prepared + 3 minutes margin; Q&amp;A after 45. Approximate lead time: René 25:15 / Cyril 16:45, demos included. Rehearsal required: these are targets, not measured delivery times.</p><table><tr><th>Part</th><th>Total</th><th>Demo</th><th>René</th><th>Cyril</th></tr><tr><td>Introduction</td><td>05:45</td><td>—</td><td>04:30</td><td>01:15</td></tr><tr><td>QEMU</td><td>05:00</td><td>01:30</td><td>02:45</td><td>02:15</td></tr><tr><td>Linux &amp; Buildroot</td><td>00:45</td><td>—</td><td>00:15</td><td>00:30</td></tr><tr><td>01</td><td>06:00</td><td>02:00</td><td>03:30</td><td>02:30</td></tr><tr><td>02</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>03</td><td>03:00</td><td>01:00</td><td>01:45</td><td>01:15</td></tr><tr><td>04</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>05</td><td>03:00</td><td>01:00</td><td>01:30</td><td>01:30</td></tr><tr><td>06</td><td>09:00</td><td>03:30</td><td>04:45</td><td>04:15</td></tr><tr><td>Conclusion</td><td>01:30</td><td>—</td><td>01:15</td><td>00:15</td></tr><tr><td>Total</td><td>42:00</td><td>12:00</td><td>25:15</td><td>16:45</td></tr></table><p>PRE-FLIGHT: build all stages before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy each built module to /tmp/rgb-01.ko … /tmp/rgb-06.ko and both driver Python clients to /tmp. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. No builds during the talk. Wait for workers to finish and close clients before rmmod. Stage 03 and 05 are optional cuts only after rehearsal; cut their whole blocks and use the transition written in their notes. Demos have explicit stop times and fallback observations; no recordings are assumed available.</p><p>[RENÉ] 15 seconds · 00:00–00:15 cumulative.</p><p>Welcome. Promise one complete trip from a program to hardware and back.</p></aside>
         </section>
 
         <section data-duration="15" data-stage="intro" data-speaker="René" data-background="images/snowcamp_sponsors.png" data-background-size="cover">
@@ -92,20 +116,20 @@
 
           <div class="columns">
             <div>
-              <img class="bio-image" src="images/cyril.png" alt="Cyril Marin" />
+              <img class="bio-image" src="images/cyril-scientist.png" alt="Cyril Marin as an eccentric retro scientist" />
               <div class="bio">
                 <strong>Cyril Marin</strong><br />Cloud engineer<br />10+ years of experience<br />YAML and shell wielder
               </div>
             </div>
             <div>
-              <img class="bio-image" src="images/uggla.png" alt="René Ribaud" />
+              <img class="bio-image" src="images/rene-scientist-soot.png" alt="René Ribaud as a retro scientist with gray hair and soot on his cheek" />
               <div class="bio">
                 <strong>René “Uggla” Ribaud</strong><br />Software engineer<br />Linux and FLOSS since 1995<br />Rust and Python enthusiast
               </div>
             </div>
           </div>
 
-          <aside class="notes"><p>[BOTH] 45 seconds · 00:30–01:15 cumulative.</p><p>[RENÉ — 30s] Brief introduction. [CYRIL — 15s] Introduce yourself in your own words. [PASSAGE] René takes the personal story.</p></aside>
+          <aside class="notes"><p>[BOTH] 45 seconds · 00:30–01:15 cumulative.</p><p>[RENÉ — 30s] Brief introduction. [CYRIL — 15s] Introduce yourself in your own words. [PASSAGE] René takes the personal story.</p><p>Speaker portraits edited from the existing photos with the built-in image_gen tool, keeping their faces recognizable. Original files are retained. Prompt set: slides/images/scientists-prompts.txt.</p></aside>
         </section>
 
         <section data-duration="45" data-stage="intro" data-speaker="René">
@@ -114,68 +138,126 @@
           <video class="floppy-video" src="videos/mac-floppy-ejection.mp4" aria-label="A Macintosh ejects a floppy disk" controls muted loop playsinline preload="metadata" data-autoplay></video>
           <p>As a child, this blew my mind. <span role="img" aria-label="Mind blown">🤯</span></p>
           <p class="source-credit"><a href="https://www.youtube.com/watch?v=JPMvErNcoGA">Macintosh SE/30 Ejecting a Floppy — Gregory Pushins</a> · final 5 seconds</p>
-          <aside class="notes"><p>[RENÉ] 45 seconds · 01:15–02:00 cumulative.</p><p>Personal story to elaborate with René: that fascination started when I was a child. Keep one concrete childhood memory. Do not invent a Mac model, year or extra anecdote: the SE/30 in this video illustrates the mechanism and does not identify René’s childhood Mac. The local clip loops silently on entering the slide and pauses on leaving. It contains the last 5 seconds of the video stream from Gregory Pushins, “Macintosh SE/30 Ejecting a Floppy”: https://www.youtube.com/watch?v=JPMvErNcoGA, retrieved 2026-11-10. Trimmed from the end of the video stream, audio removed, encoded as H.264 MP4 for playback without a network connection. Source attribution remains visible below the clip. [PASSAGE] Cyril: how did this become a talk?</p></aside>
+          <aside class="notes"><p>[RENÉ] 45 seconds · 01:15–02:00 cumulative.</p><p>Personal story to elaborate with René: that fascination started when I was a child. Keep one concrete childhood memory. Do not invent a Mac model, year or extra anecdote: the SE/30 in this video illustrates the mechanism and does not identify René’s childhood Mac. The local clip loops silently on entering the slide and pauses on leaving. It contains the last 5 seconds of the video stream from Gregory Pushins, “Macintosh SE/30 Ejecting a Floppy”: https://www.youtube.com/watch?v=JPMvErNcoGA, retrieved 2026-11-10. Trimmed from the end of the video stream, audio removed, encoded as H.264 MP4 for playback without a network connection. Source attribution remains visible below the clip. [PASSAGE] René: then I grew up and learned that drivers make this possible.</p></aside>
         </section>
 
-        <section data-duration="45" data-stage="intro" data-speaker="Cyril">
+        <section data-duration="30" data-stage="intro" data-speaker="René">
+          <h2>Then I grew up…</h2>
+          <div class="book-columns"><div><img class="book-cover" src="images/linux-device-drivers-3.jpg" alt="Cover of Linux Device Drivers, third edition"><p class="source-credit">O’Reilly · Corbet, Rubini &amp; Kroah-Hartman<br><a href="https://lwn.net/Kernel/LDD3/">Linux Device Drivers, 3rd edition</a></p></div><div><p>…and learned that drivers make this possible.</p><p>But getting started felt daunting.</p><p><strong>Read the book. Make sense of the kernel’s C code.</strong></p><p><span class="language-badge" aria-label="C programming language">C</span></p></div></div>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 02:00–02:30 cumulative.</p><p>Connect the childhood fascination to learning what a driver is. This slide presents the classic learning tools: the Linux Device Drivers book, C and kernel sources. Do not invent when René read a particular edition. The next slide introduces the tools we can use today. LDD3 covers Linux 2.6.10 and C, so it is a conceptual reference, not our current Rust API manual. Book and authors: <a href="https://lwn.net/Kernel/LDD3/">Linux Device Drivers, third edition</a>, by Jonathan Corbet, Alessandro Rubini and Greg Kroah-Hartman. Cover: O’Reilly Media, from the <a href="https://books.apple.com/us/book/linux-device-drivers/id396889579">Apple Books listing</a>, downloaded 2026-11-10, unmodified.</p></aside>
+        </section>
+
+        <section data-duration="30" data-stage="intro" data-speaker="René">
+          <h2>Today: LLMs + Rust</h2>
+          <div class="flow learning-tools"><div class="card user"><img class="tool-image" src="images/illustrations/llm-assistant.svg" alt="Questions and code in conversation bubbles"><h3>LLMs</h3><p>Explore code<br>through conversation.</p></div><span class="arrow">+</span><div class="card kernel"><img class="tool-image" src="images/rust-ferris.svg" alt="Ferris, the Rust crab"><h3>Rust</h3><p>Express ownership.<br>Manage resources.</p></div></div><p class="takeaway">Ask. Implement. Compile. Test.</p>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 02:30–03:00 cumulative.</p><p>The comparison is about available learning tools, not a claim that books or C have disappeared. LLMs can explain unfamiliar code and APIs and help interpret errors; Rust gives us ownership tools for resources. We still compile and run the real VM. The user knows what Rust is; do not assume knowledge of ownership syntax here. Explain the role of a driver on the next slide. Ferris illustration: Karen Rustad Tölva, <a href="https://rustacean.net/">rustacean.net</a>, happy variant (rustacean-flat-happy.svg), downloaded 2026-11-30. The creator waives copyright and related rights on that site. Unmodified local copy. The LLM conversation illustration is an original SVG for these slides.</p></aside>
+        </section>
+
+        <section data-duration="30" data-stage="intro" data-speaker="René">
+          <h2>What is a driver?</h2>
+          <p>Software that lets an operating system use a device.</p>
+          <div class="flow driver-flow">
+            <div class="card user">
+              <span class="zone-label">User space (userland)</span>
+              <img class="concept-icon" src="images/illustrations/terminal.svg" alt="">
+              <strong>Application</strong><br>Requests a color
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="card kernel">
+              <span class="zone-label">Kernel space</span>
+              <img class="concept-icon" src="images/illustrations/module.svg" alt="">
+              <strong>Linux driver</strong><br>Writes to registers
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="card hardware">
+              <span class="zone-label">Hardware (HW)</span>
+              <img class="concept-icon" src="images/illustrations/led.svg" alt="">
+              <strong>RGB device</strong><br>Changes the LED color
+            </div>
+          </div>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 03:00–03:30 cumulative.</p><p>Define driver in one sentence: code that connects operating-system requests to the device protocol. Applications run in user space; this talk implements the driver in the Linux kernel. Example: an application requests a color and the driver writes the device registers. Introduce no registration APIs or memory-management details yet. [PASSAGE] Cyril shows three common Linux device interfaces and identifies the one used by our LED.</p></aside>
+        </section>
+
+        <section data-duration="30" data-stage="intro" data-speaker="Cyril">
+          <h2>Linux drivers use different interfaces</h2>
+          <p>Linux provides different interfaces depending on what the device does.</p>
+          <div class="device-types"><div class="card user"><img class="concept-icon" src="images/illustrations/storage.svg" alt=""><h3>Block</h3><p>Addressed blocks</p><small>Disks / SSDs</small></div><div class="card user"><img class="concept-icon" src="images/illustrations/network.svg" alt=""><h3>Network</h3><p>Packets</p><small>Ethernet / Wi-Fi</small></div><div class="card kernel selected"><img class="concept-icon" src="images/illustrations/file.svg" alt=""><h3>Character</h3><p>Bytes + commands</p><small>Our <code>/dev/rgb</code></small></div></div><p class="takeaway">Our RGB driver exposes a character device.</p>
+          <aside class="notes"><p>[CYRIL] 30 seconds · 03:30–04:00 cumulative.</p><p>Keep this to three common interfaces, not a complete taxonomy of every Linux driver or subsystem. Block devices provide addressed blocks for storage. Network interfaces exchange packets. Character devices expose file operations on bytes and device-specific commands, which suits our small RGB controller. “Character” does not mean only text or keyboard input; a read or write may carry binary data too. Not every character device implements every file operation. We will use write for colors and ioctl for operations. [PASSAGE] Cyril: when we looked for a device to control, we repeatedly found existing drivers.</p></aside>
+        </section>
+
+        <section data-duration="30" data-stage="intro" data-speaker="Cyril">
           <h2>Looking for something to control</h2>
           <div class="flow"><div class="card hardware"><img class="concept-icon" src="images/illustrations/laptop.svg" alt="">Lenovo LED<br><small>proprietary / firmware barrier</small></div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/led.svg" alt="">A simple LED<br><small>driver already exists</small></div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/keyboard.svg" alt="">Keyboard LED<br><small>driver already exists</small></div></div>
-          <aside class="notes"><p>[CYRIL] 45 seconds · 02:00–02:45 cumulative.</p><p>Suggested speaking slot: tell this exploration in your own words with René; do not attribute experiments you did not do. The repeated discovery is that Linux already has drivers for these ideas. [PASSAGE] René continues the search.</p></aside>
+          <aside class="notes"><p>[CYRIL] 30 seconds · 04:00–04:30 cumulative.</p><p>Suggested speaking slot: tell this exploration in your own words with René; do not attribute experiments you did not do. The repeated discovery is that Linux already has drivers for these ideas. [PASSAGE] René continues the search.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="intro" data-speaker="René">
           <h2>Then we changed the question</h2>
           <div class="flow"><div class="card hardware"><img class="concept-icon" src="images/illustrations/board.svg" alt="">Raspberry Pi GPIO<br><small>driver already exists</small></div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/cpu.svg" alt="">ARM gives us an idea</div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/led.svg" alt="">Build our own peripheral</div></div>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 02:45–03:15 cumulative.</p><p>GPIO suggests ARM and designing a device ourselves. This leads to the next question: can we build that hardware in software? The following slide introduces QEMU. No need to claim that real LEDs cannot be controlled.</p></aside>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 04:30–05:00 cumulative.</p><p>GPIO suggests ARM and designing a device ourselves. This leads to the next question: can we build that hardware in software? The following slide introduces QEMU. No need to claim that real LEDs cannot be controlled.</p></aside>
         </section>
 
-        <section data-duration="45" data-stage="intro" data-speaker="René">
+        <section data-duration="30" data-stage="intro" data-speaker="René">
           <h2>QEMU can emulate our hardware</h2>
           <div class="illustrated-columns"><img class="project-portrait" src="images/qemu-logo.svg" alt="QEMU mascot"><div><p>A fantastic project: CPUs, boards and peripherals in software.</p><p>The user experience can be rough.</p><p><strong>3.5 million lines</strong> can feel intimidating.</p></div></div><p class="source-credit">3,545,344 text lines · QEMU revision 8f1d3b586f<br>Includes comments, blank lines, documentation and tests.</p>
-          <aside class="notes"><p>[RENÉ] 45 seconds · 03:15–04:00 cumulative.</p><p>After the Raspberry Pi / ARM idea, introduce QEMU as the way to implement our own peripheral and run a real guest Linux driver against it. The comments about UX and intimidation are our experience, not a benchmark. We only need one small device model. SIZE CHECK (2026-11-10): QEMU submodule 8f1d3b586f1265023f75ea9c227c35d463321aef has 3,545,344 physical lines across 10,826 tracked UTF-8 text files; includes comments, blank lines, docs and tests, excludes binaries, symlinks and nested submodule contents. Count files from git ls-files -z, read UTF-8 files and sum len(bytes.splitlines()). This is a text-line count, not SLOC; 20 million was not substantiated. Upstream also stresses scope-dependent totals: <a href="https://www.qemu.org/2026/09/23/bugs/">QEMU, Bugpocalypse (2026-09-23)</a> reports 5–11.5 million depending on counting. These are different scopes, not directly comparable figures. [PASSAGE] René introduces the learning resources before following one command through the three worlds.</p><p>Image: “Kew the Angry Emu”, Benoît Canet / QEMU Community, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unmodified copy of vendor/qemu/ui/icons/qemu.svg; original attribution and license metadata retained in the SVG.</p></aside>
-        </section>
-
-        <section data-duration="30" data-stage="intro" data-speaker="René">
-          <h2>Learning drivers is more approachable today</h2>
-          <div class="book-columns"><div><img class="book-cover" src="images/linux-device-drivers-3.jpg" alt="Cover of Linux Device Drivers, third edition, by Jonathan Corbet, Alessandro Rubini and Greg Kroah-Hartman"><p class="source-credit">O’Reilly · Corbet, Rubini &amp; Kroah-Hartman<br><a href="https://lwn.net/Kernel/LDD3/">Linux Device Drivers, 3rd edition</a></p></div><div><p>The book explains the foundations.</p><p>LLMs help us explore unfamiliar code and APIs.</p><p>We can ask, experiment and verify in the VM.</p></div></div>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 04:00–04:30 cumulative.</p><p>Introduce Linux Device Drivers, third edition, as the classic reference for the driver concepts. The book targets Linux 2.6.10 and C, so use it for the model, not as the current Rust API reference. Today LLMs make entry easier by explaining code, tracing calls, helping read unfamiliar APIs and interpreting build errors. Work with the sources for our pinned kernel, then compile and run the VM to check an explanation. Suggested wording, not an invented claim about when either speaker read the book. Book and authors: <a href="https://lwn.net/Kernel/LDD3/">LDD3 website</a>. Cover artwork: O’Reilly Media, obtained from the <a href="https://books.apple.com/us/book/linux-device-drivers/id396889579">Apple Books listing</a> (https://is1-ssl.mzstatic.com/image/thumb/Publication/40/5a/36/mzi.hihqvhaa.jpg/600x600wz.jpg), downloaded 2026-11-10, unmodified. [PASSAGE] René returns to the application / kernel / hardware journey.</p></aside>
-        </section>
-
-        <section data-duration="45" data-stage="intro" data-speaker="René">
-          <h2>One command, three worlds</h2>
-          <div class="flow"><div class="card user"><img class="concept-icon" src="images/illustrations/terminal.svg" alt="">Application<br><code>echo FF0000</code></div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/module.svg" alt="">Linux<br>our Rust driver</div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/led.svg" alt="">QEMU<br>our RGB device</div></div><p class="takeaway">A driver translates software requests into hardware operations.</p>
-          <aside class="notes"><p>[RENÉ] 45 seconds · 04:30–05:15 cumulative.</p><p>Assume only light Linux knowledge. User space is where normal applications run. Kernel space controls shared resources and hardware access. QEMU models the hardware; the guest driver behaves as if it were a real peripheral.</p></aside>
-        </section>
-
-        <section data-duration="30" data-stage="intro" data-speaker="René">
-          <h2>Linux is the kernel in our VM</h2>
-          <div class="illustrated-columns"><img class="project-portrait" src="images/linux-tux.png" alt="Tux, the Linux penguin"><div><p>The kernel manages processes, memory and devices.</p><p>Our driver runs inside it as a loadable module.</p><p>The root filesystem contains the shell, Python and tools.</p></div></div>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 05:15–05:45 cumulative.</p><p>Give the minimum vocabulary before the first module demo. The kernel is the central component of the guest system; the root filesystem provides the programs and files around it. A loadable module is kernel code that Linux can add while running, which lets us replace the RGB driver during this talk. Keep user programs and kernel code distinct. [PASSAGE] Cyril: who prepares all these pieces for the VM?</p><p>Image: tux-flat.png, unmodified from vendor/buildroot/docs/website/images/, at the pinned Buildroot revision. The Linux mascot is Tux.</p></aside>
-        </section>
-
-        <section data-duration="30" data-stage="intro" data-speaker="Cyril">
-          <h2>Buildroot prepares our Linux environment</h2>
-          <img class="project-banner" src="images/buildroot-logo.png" alt="Buildroot">
-          <div class="flow compact-flow"><div class="card kernel"><img class="concept-icon" src="images/illustrations/worker.svg" alt="">Build tools<br><small>Rust + cross-compiler</small></div><span class="arrow">+</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/module.svg" alt="">Linux<br><small>kernel + our module</small></div><span class="arrow">+</span><div class="card user"><img class="concept-icon" src="images/illustrations/terminal.svg" alt="">Root filesystem<br><small>shell + Python</small></div></div><p class="takeaway">A reproducible ARM64 system for our QEMU board.</p>
-          <aside class="notes"><p>[CYRIL] 30 seconds · 05:45–06:15 cumulative.</p><p>Suggested Cyril speaking slot: explain the workshop setup without doing a live build. Buildroot assembles the cross-compilation tools, guest Linux kernel and root filesystem. Our external configuration enables Rust and injects the selected module. The cross-compiler runs on the host and produces ARM64 guest code; QEMU itself is built on the host separately. All stages and images are prepared before the talk. Reference: <a href="https://buildroot.org/">Buildroot project</a>. [PASSAGE] René previews the steps, then opens the virtual electronics bench.</p><p>Buildroot logo: unmodified copy of vendor/buildroot/docs/website/images/logo.png from the pinned submodule.</p></aside>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 05:00–05:30 cumulative.</p><p>After the Raspberry Pi / ARM idea, introduce QEMU as the way to implement our own peripheral and run a real guest Linux driver against it. The comments about UX and intimidation are our experience, not a benchmark. We only need one small device model. SIZE CHECK (2026-11-10): QEMU submodule 8f1d3b586f1265023f75ea9c227c35d463321aef has 3,545,344 physical lines across 10,826 tracked UTF-8 text files; includes comments, blank lines, docs and tests, excludes binaries, symlinks and nested submodule contents. Count files from git ls-files -z, read UTF-8 files and sum len(bytes.splitlines()). This is a text-line count, not SLOC; 20 million was not substantiated. Upstream also stresses scope-dependent totals: <a href="https://www.qemu.org/2026/09/23/bugs/">QEMU, Bugpocalypse (2026-09-23)</a> reports 5–11.5 million depending on counting. These are different scopes, not directly comparable figures. [PASSAGE] René previews the stages before showing the virtual hardware.</p><p>Image: “Kew the Angry Emu”, Benoît Canet / QEMU Community, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unmodified copy of vendor/qemu/ui/icons/qemu.svg; original attribution and license metadata retained in the SVG.</p></aside>
         </section>
 
         <section data-duration="15" data-stage="intro" data-speaker="René">
           <h2>Build one boundary at a time</h2>
-          <p>Registers → file → MMIO → discovery</p><p>Command → worker → hardware completion</p><p class="takeaway">Explain a little. Observe it working. Repeat.</p>
-          <aside class="notes"><p>[RENÉ] 15 seconds · 06:15–06:30 cumulative.</p><p>Announce six driver stages plus a hardware demonstration. Rust familiarity is not required beyond knowing what the language is. Explain syntax only when it illuminates the mechanism.</p></aside>
+          <div class="demo-rhythm">
+            <div class="demo-rhythm-screen">
+              <img src="images/step-by-step.gif" alt="Animated illustration of building step by step">
+            </div>
+            <p class="demo-rhythm-lines">
+              <span>Explain a little.</span>
+              <span>Observe it working.<small>(A live demo after each addition.)</small></span>
+              <span>Repeat.</span>
+            </p>
+          </div>
+          <aside class="notes"><p>[RENÉ] 15 seconds · 05:30–05:45 cumulative.</p><p>Introduce the format. At each step, we explain what we added and demonstrate it. GIF source: <a href="https://giphy.com/gifs/3o752ogcifnC3MECt2">GIPHY</a>.</p></aside>
         </section>
 
         <section data-duration="15" data-stage="hardware" data-speaker="René">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>QEMU is our electronics bench</h2>
-          <img class="visual-diagram" src="images/illustrations/virtual-board.svg" alt="Illustrated virtual ARM board connected to the RGB registers and LED"><p>The peripheral is C code. Linux sees physical registers.</p>
-          <aside class="notes"><p>[RENÉ] 15 seconds · 06:30–06:45 cumulative.</p><p>A virtual machine needs virtual hardware. We implement the other side of the hardware contract, not a mock of the Linux driver API.</p></aside>
+          <img class="visual-diagram" src="images/illustrations/virtual-board.svg" alt="Illustrated virtual ARM board connected to the RGB registers and LED">
+          <p>To the CPU, a memory-mapped device appears as a <strong>range of addresses</strong>.<br>The system bus routes reads and writes in that range to the device.</p>
+          <aside class="notes"><p>[RENÉ] 15 seconds · 05:45–06:00 cumulative.</p><p>This is memory-mapped I/O (MMIO). The device designers decide what each address in the range does. Our RGB device is one example. The next slide shows how it interprets a sequence of writes.</p></aside>
         </section>
 
         <section data-duration="45" data-stage="hardware" data-speaker="Cyril">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>What does the device expect?</h2>
-          <img class="visual-diagram" src="images/illustrations/rgb-apply.svg" alt="Prepare red 255, green 0 and blue 0, write APPLY, observe a red LED"><p class="takeaway">Prepare the color. Apply it when ready.</p>
-          <aside class="notes"><p>[CYRIL] 45 seconds · 06:45–07:30 cumulative.</p><p>Suggested speaking slot: explain the hardware protocol before showing numbers. Ask what might happen if APPLY is written before all three channels. [PASSAGE] René gives the register map.</p></aside>
+          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>We decide how our RGB device works</h2>
+          <img class="visual-diagram" src="images/illustrations/rgb-apply.svg" alt="Prepare red 255, green 0 and blue 0, write APPLY, observe a red LED"><p class="takeaway">Set the three color channels, then write <code>1</code> to <code>APPLY</code> to update the LED.</p>
+          <aside class="notes"><p>[CYRIL] 45 seconds · 06:00–06:45 cumulative.</p><p>We chose to let the driver prepare all three color channels before updating the LED with a single write to APPLY. Ask what might happen if APPLY is written before all three channels. [PASSAGE] René explains where the device is mapped on the board.</p></aside>
+        </section>
+
+        <section data-duration="10" data-stage="hardware" data-speaker="René">
+          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Choose a base address for our device</h2>
+          <div class="flow"><div class="card hardware">ARM virt board</div><span class="arrow">→</span><div class="card hardware"><code>0x090d0000</code><br>Base address</div><span class="arrow">→</span><div class="card hardware">RGB registers</div></div>
+          <p>We assign the device a free range in the board’s address map.</p>
+          <aside class="notes">
+            <p>[RENÉ] 10 seconds · 06:45–06:55 cumulative.</p>
+            <p>We picked 0x090d0000 as the start of a free 256-byte range on the system bus. To find a free range, check the board’s memory map in its documentation. For our virtual board, check <code>base_memmap[]</code> in QEMU’s <code>hw/arm/virt.c</code>. Check both the start and size of each existing region to avoid overlaps.</p>
+            <p>Next, show the main functions behind this window.</p>
+          </aside>
+        </section>
+
+        <section data-duration="20" data-stage="hardware" data-speaker="René">
+          <p class="eyebrow">Our virtual hardware</p>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
+          <h2>Inside the RGB device</h2>
+          <table>
+            <thead><tr><th>Function</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td><code>rgb_led_init</code></td><td>Sets up the register window in QEMU.</td></tr>
+              <tr><td><code>rgb_led_read</code></td><td>Returns a value for the requested register.</td></tr>
+              <tr><td><code>rgb_led_write</code></td><td>Handles a write based on the register offset.</td></tr>
+              <tr><td><code>rgb_led_apply</code></td><td>Applies the RGB values when we write <code>1</code> to <code>APPLY</code>.</td></tr>
+              <tr><td><code>rgb_led_publish</code></td><td>Sends the color to the demo viewer.</td></tr>
+            </tbody>
+          </table>
+          <p class="takeaway">Since the device runs in QEMU, we can add host-side features. For the demo, we write the color to a Unix socket.</p>
+          <aside class="notes"><p>[RENÉ] 20 seconds · 06:55–07:15 cumulative.</p><p>Use this as a map of the C code. The board maps the window at the chosen address. QEMU calls the read or write handler with an offset within that window. For a color change, trace rgb_led_write to rgb_led_apply and then rgb_led_publish. Next, zoom in on the offsets, the state and the write callback. The fade timer and IRQ are covered in stage 06.</p></aside>
         </section>
 
         <section data-duration="25" data-stage="hardware" data-speaker="René">
@@ -186,7 +268,7 @@
     RGB_LED_REG_BLUE  = 0x08,
     RGB_LED_REG_APPLY = 0x0c,
 };</code></pre><p class="muted">Base: 0x090d0000 · aligned 32-bit accesses</p>
-          <aside class="notes"><p>[RENÉ] 25 seconds · 07:30–07:55 cumulative.</p><p>Define register and offset concretely: address = base + offset. Channels use values 0–255, but accesses are 32-bit. Keep STATUS and fade registers for stage 06.</p></aside>
+          <aside class="notes"><p>[RENÉ] 25 seconds · 07:15–07:40 cumulative.</p><p>Define register and offset concretely: address = base + offset. Channels use values 0–255, but accesses are 32-bit. Keep STATUS and fade registers for stage 06.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="hardware" data-speaker="René">
@@ -199,10 +281,10 @@
     uint8_t blue;
     // Fade, IRQ and transport fields omitted.
 };</code></pre><p>Offsets describe the interface. Fields hold the state.</p>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 07:55–08:25 cumulative.</p><p>Excerpt from device/qemu/rgb-led.c. The enum on the previous slide defines bus offsets; this struct is QEMU internal state, not a packed register layout. MemoryRegion connects accesses to the read/write callbacks. APPLY is a command and has no stored field; reading it returns zero. Stage-06 state and host observation fields are omitted. [PASSAGE] René shows how a bus write changes this state.</p></aside>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 07:40–08:10 cumulative.</p><p>Excerpt from device/qemu/rgb-led.c. The enum on the previous slide defines bus offsets; this struct is QEMU internal state, not a packed register layout. MemoryRegion connects accesses to the read/write callbacks. APPLY is a command and has no stored field; reading it returns zero. Stage-06 state and host observation fields are omitted. [PASSAGE] René shows how a bus write changes this state.</p></aside>
         </section>
 
-        <section data-duration="45" data-stage="hardware" data-speaker="René">
+        <section data-duration="25" data-stage="hardware" data-speaker="René">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>A register write becomes a callback</h2>
           <pre><code class="language-c" data-trim>switch (offset) {
 case RGB_LED_REG_RED:
@@ -214,16 +296,27 @@ case RGB_LED_REG_APPLY:
     }
     break;
 }</code></pre><p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p>
-          <aside class="notes"><p>[RENÉ] 45 seconds · 08:25–09:10 cumulative.</p><p>QEMU dispatches bus writes by offset. The state is a C structure. Show only RED and APPLY; GREEN and BLUE follow the same idea.</p></aside>
+          <aside class="notes"><p>[RENÉ] 25 seconds · 08:10–08:35 cumulative.</p><p>QEMU dispatches bus writes by offset. The state is a C structure. Show RED and APPLY. GREEN and BLUE follow the same pattern.</p></aside>
         </section>
 
-        <section data-duration="10" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Give it a place on the board</h2>
-          <div class="flow"><div class="card hardware">ARM virt board</div><span class="arrow">→</span><div class="card hardware">0x090d0000</div><span class="arrow">→</span><div class="card hardware">RGB registers</div></div>
-          <aside class="notes"><p>[RENÉ] 10 seconds · 09:10–09:20 cumulative.</p><p>The integration patch maps the device on the board and describes it to Linux. Defer firmware discovery to stage 03. Next, René shows how we launch that board.</p></aside>
+        <section data-duration="15" data-stage="hardware" data-speaker="René">
+          <p class="eyebrow">Our virtual hardware</p>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
+          <h2><code>rgb_led_apply</code> commits the color</h2>
+          <pre><code class="language-c" data-trim>static void rgb_led_apply(RGBLedState *s)
+{
+    s-&gt;applied_red = s-&gt;red;
+    s-&gt;applied_green = s-&gt;green;
+    s-&gt;applied_blue = s-&gt;blue;
+    rgb_led_publish(s);
+    printf("rgb-led: apply RGB(%u, %u, %u)\n",
+           s-&gt;red, s-&gt;green, s-&gt;blue);
+}</code></pre>
+          <p>Copy the three prepared values, then send the new color to the demo viewer.</p>
+          <aside class="notes"><p>[RENÉ] 15 seconds · 08:35–08:50 cumulative.</p><p>Writing 1 to APPLY calls this function. The three applied fields hold the displayed color. The last two calls publish it via the Unix socket and print it in the QEMU console.</p></aside>
         </section>
 
-        <section class="vm-launch" data-duration="40" data-stage="hardware" data-speaker="René">
+        <section class="vm-launch" data-duration="25" data-stage="hardware" data-speaker="René">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Boot our virtual board</h2>
           <pre><code class="language-shell" data-trim>IMAGES=.build/buildroot-output/01-character-device/images
 .build/qemu/qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G \
@@ -235,9 +328,10 @@ case RGB_LED_REG_APPLY:
   -device virtio-net-device,netdev=net0 \
   -chardev socket,id=rgb_led,path=.build/rgb-led.sock,server=on,wait=off \
   -global rgb-led.chardev=rgb_led</code></pre>
-          <img class="visual-diagram board-overview" src="images/illustrations/virt-board-overview.svg" alt="ARM virt board: Cortex-A57 CPU, 1 GiB RAM, GIC and our RGB MMIO device at 0x090d0000">
+          <img class="visual-diagram board-overview" src="images/board.png" alt="Conceptual ARM board, system bus and RGB controller MMIO registers driving a three-channel RGB LED">
+          <p class="boot-image-note">A compatible ARM64 distro works here, and we’ll build our own image after the demo.</p>
           <p class="source-credit">Demo shortcut: <code>make run RGB_DRIVER_STAGE=01-character-device</code></p>
-          <aside class="notes"><p>[RENÉ] 40 seconds · 09:20–10:00 cumulative.</p><p>HOST command, from the repository root, shown to explain the VM setup; the guest is already booted before the talk. This is the launch configuration from Makefile run, with relative paths and an IMAGES variable for readability. The target additionally creates .build/tmp and sets TMPDIR. Focus on -machine virt, -kernel and the root disk; the remaining flags provide the serial console, SSH forwarding and the LED observation socket. rgb-led is instantiated by our patched virt board: no separate -device rgb-led flag is needed. The Make shortcut prepares dependencies, so do not invoke a rebuild live. The board overview shows Cortex-A57, one GiB RAM, GIC and our extra MMIO window at 0x090d0000 (0x100 bytes). The device IRQ is connected to GIC SPI 10 by integrations/qemu/0001-hw-arm-wire-the-RGB-LED-device-into-virt.patch. The IRQ is used only by stage 06; postpone those details. Keep the same VM through all driver stages. [PASSAGE] Cyril: can we use these registers before writing a driver?</p></aside>
+          <aside class="notes"><p>[RENÉ] 25 seconds · 08:50–09:15 cumulative.</p><p>HOST command, from the repository root, shown to explain the VM setup; the guest is already booted before the talk. This is the launch configuration from Makefile run, with relative paths and an IMAGES variable for readability. The target additionally creates .build/tmp and sets TMPDIR. Focus on -machine virt, -kernel and the root disk; the remaining flags provide the serial console, SSH forwarding and the LED observation socket. rgb-led is instantiated by our patched virt board: no separate -device rgb-led flag is needed. The Make shortcut prepares dependencies, so do not invoke a rebuild live. The command configures a Cortex-A57 and one GiB of RAM. The supplied board.png is a conceptual view of an ARM system bus, the RGB controller and its LED outputs. The PWM circuit illustrates a physical implementation; our QEMU model updates channel values directly. STATUS is used for the stage-06 operation and is explained later. The device IRQ is connected to GIC SPI 10 by integrations/qemu/0001-hw-arm-wire-the-RGB-LED-device-into-virt.patch. The IRQ is used only by stage 06; postpone those details. Keep the same VM through all driver stages.</p><p>[PASSAGE] Cyril: can we use these registers before writing a driver?</p></aside>
         </section>
 
         <section data-duration="90" data-stage="hardware" data-speaker="Cyril" class="demo" data-demo="hardware">
@@ -246,19 +340,52 @@ case RGB_LED_REG_APPLY:
 devmem 0x090d0004 32 0x00
 devmem 0x090d0008 32 0x00
 devmem 0x090d000c 32 0x01</code></pre><p>Observe: the circle turns red.</p>
-          <aside class="notes"><p>[CYRIL] 90 seconds · 10:00–11:30 cumulative.</p><p>PREP: boot the prebuilt stage-01 VM before the talk; keep rgb unloaded. Host: uv run tools/rgb_viewer.py. QEMU must have been launched with make run RGB_DRIVER_STAGE=01-character-device so the Unix color socket is configured. Commands shown are GUEST commands. Optional monitor inspection: Ctrl-a c, xp /4wx 0x090d0000, Ctrl-a c. Do not spend time on the monitor if behind. EXPECT: rgb-led: apply RGB(255, 0, 0). FALLBACK: state the expected red circle using this slide; do not pretend a failed demo succeeded. Stop at 90s. [PASSAGE] René: now build the application-to-kernel boundary.</p></aside>
+          <aside class="notes"><p>[CYRIL] 90 seconds · 09:15–10:45 cumulative.</p><p>PREP: boot the prebuilt stage-01 VM before the talk; keep rgb unloaded. Host: uv run tools/rgb_viewer.py. QEMU must have been launched with make run RGB_DRIVER_STAGE=01-character-device so the Unix color socket is configured. Commands shown are GUEST commands. Optional monitor inspection: Ctrl-a c, xp /4wx 0x090d0000, Ctrl-a c. Do not spend time on the monitor if behind. EXPECT: rgb-led: apply RGB(255, 0, 0). FALLBACK: state the expected red circle using this slide; do not pretend a failed demo succeeded. Stop at 90s. [PASSAGE] René introduces the Linux system that will run our driver.</p></aside>
+        </section>
+
+        <section data-duration="15" data-stage="environment" data-speaker="René">
+          <h2>Linux is the kernel in our VM</h2>
+          <div class="illustrated-columns"><img class="project-portrait" src="images/linux-tux.png" alt="Tux, the Linux penguin"><div><p>The kernel manages processes, memory and devices.</p><p>Our driver runs inside it as a loadable module.</p><p>The root filesystem contains the shell, Python and tools.</p></div></div>
+          <aside class="notes"><p>[RENÉ] 15 seconds · 10:45–11:00 cumulative.</p><p>Give the minimum vocabulary before the first module demo. The kernel is the central component of the guest system; the root filesystem provides the programs and files around it. A loadable module is kernel code that Linux can add while running, which lets us replace the RGB driver during this talk. Keep user programs and kernel code distinct. [PASSAGE] Cyril: who prepares all these pieces for the VM?</p><p>Image: tux-flat.png, unmodified from vendor/buildroot/docs/website/images/, at the pinned Buildroot revision. The Linux mascot is Tux.</p></aside>
+        </section>
+
+        <section data-duration="30" data-stage="environment" data-speaker="Cyril">
+          <h2>Buildroot prepares our Linux environment</h2>
+          <img class="project-banner" src="images/buildroot-logo.png" alt="Buildroot">
+          <div class="flow compact-flow">
+            <div class="card kernel">
+              <img class="concept-icon" src="images/illustrations/worker.svg" alt="">
+              Build tools<br><small>Rust + cross-compiler</small>
+            </div>
+            <span class="arrow" aria-hidden="true">+</span>
+            <div class="card kernel">
+              <img class="concept-icon" src="images/illustrations/module.svg" alt="">
+              Linux kernel<br><code>Image</code>
+            </div>
+            <span class="arrow" aria-hidden="true">+</span>
+            <div class="card user">
+              <img class="concept-icon" src="images/illustrations/terminal.svg" alt="">
+              Root filesystem<br><code>rootfs.ext4</code>
+            </div>
+          </div>
+          <p class="takeaway">Buildroot lets you build your own Linux system for your embedded device.</p>
+          <p class="link"><a href="https://buildroot.org/">buildroot.org</a></p>
+          <aside class="notes"><p>[CYRIL] 30 seconds · 11:00–11:30 cumulative.</p><p>We choose the ARM64 target, the kernel options and the programs we want in the VM. Buildroot prepares the cross-compilation tools and produces the two files from the QEMU command on slide 20. <code>Image</code> is the Linux kernel, and <code>rootfs.ext4</code> is the guest disk image containing the root filesystem. QEMU uses both files to boot the VM. Our external configuration enables Rust and injects the selected module. The cross-compiler runs on the host and produces ARM64 guest code; QEMU itself is built on the host separately. All stages and images are prepared before the talk. Reference: <a href="https://buildroot.org/">Buildroot project</a>. [PASSAGE] René shows how the application reaches our driver through a device file.</p><p>Buildroot logo: unmodified copy of vendor/buildroot/docs/website/images/logo.png from the pinned submodule.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Can a file control a device?</h2>
-          <img class="concept-icon" src="images/illustrations/file.svg" alt=""><p class="big"><code>echo FF0000 &gt; /dev/rgb</code></p><p>The path connects an application to our driver.</p>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 11:30–12:00 cumulative.</p><p>Define character device: a file-like entry whose operations are handled by a driver. It is not an ordinary file storing the text.</p></aside>
+          <img class="concept-icon" src="images/illustrations/file.svg" alt="">
+          <p class="big"><code>echo FF0000 &gt; /dev/rgb</code></p>
+          <p>Our driver registers a character device.<br>Writing to <code>/dev/rgb</code> calls the driver’s write handler.</p>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 11:30–12:00 cumulative.</p><p>Recall the character device interface from slide 7. After we create the device node at /dev/rgb, Linux uses it to route file operations to the driver. The next slide follows a write through Linux to our handler.</p></aside>
         </section>
 
         <section data-duration="45" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Follow one write</h2>
-          <div class="flow"><div class="card user"><img class="concept-icon" src="images/illustrations/terminal.svg" alt="">shell<br><code>write()</code></div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/file.svg" alt="">VFS<br>routes the call</div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/module.svg" alt="">our device<br>(callback)<br>receives bytes</div></div>
-          <aside class="notes"><p>[RENÉ] 45 seconds · 12:00–12:45 cumulative.</p><p>Define syscall: controlled entry into the kernel. Define VFS briefly as Linux common file interface. The shell opens the device then writes seven bytes including newline. Here “our device” means the Linux character device: its registered callback receives the bytes, not the QEMU peripheral directly. Callback means a function registered for Linux to call.</p></aside>
+          <div class="flow"><div class="card user"><img class="concept-icon" src="images/illustrations/terminal.svg" alt="">Shell<br><code>write()</code></div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/file.svg" alt="">Linux VFS<br>calls the registered write callback</div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/module.svg" alt="">Our driver<br><code>rgb_write</code> copies the bytes</div></div>
+          <p class="takeaway">Linux chooses the callback based on the file operation.</p>
+          <aside class="notes"><p>[RENÉ] 45 seconds · 12:00–12:45 cumulative.</p><p>A syscall is a controlled entry into the kernel. The VFS is Linux’s common file interface. The shell opens /dev/rgb, so Linux calls rgb_open. Then the shell writes seven bytes including the newline. Linux calls rgb_write, which copies those bytes from user memory. Stage 01 registers open and write. Character drivers can also provide a read callback when needed.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="01" data-speaker="René">
@@ -267,7 +394,25 @@ devmem 0x090d000c 32 0x01</code></pre><p>Observe: the circle turns red.</p>
           <aside class="notes"><p>[RENÉ] 30 seconds · 12:45–13:15 cumulative.</p><p>Explain why the pathname alone is not enough. Major is dynamically allocated; read /proc/devices rather than assume 240. Create the node once in the demonstration session; recreate only if the major changes or the VM reboots.</p></aside>
         </section>
 
-        <section data-duration="60" data-stage="01" data-speaker="René">
+        <section data-duration="20" data-stage="01" data-speaker="René">
+          <p class="eyebrow">Stage 01 · Character device</p>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div>
+          <h2>Inside the RGB driver</h2>
+          <table>
+            <thead><tr><th>Function</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td><code>RgbModule::init</code></td><td>Registers the character device and its callbacks.</td></tr>
+              <tr><td><code>rgb_open</code></td><td>Logs when an application opens the device.</td></tr>
+              <tr><td><code>rgb_write</code></td><td>Handles a write and logs the requested color.</td></tr>
+              <tr><td><code>copy_and_parse</code></td><td>Copies the bytes from user space and parses the RGB values.</td></tr>
+              <tr><td><code>Drop::drop</code></td><td>Unregisters the device when the module is unloaded.</td></tr>
+            </tbody>
+          </table>
+          <p class="takeaway">At this stage, the requested color appears in the kernel log.</p>
+          <aside class="notes"><p>[RENÉ] 20 seconds · 13:15–13:35 cumulative.</p><p>Use this as a map of the Rust code. Start with load and unload, then trace a write from rgb_write to copy_and_parse. The next slides zoom in on registration, the copy from user space and cleanup.</p></aside>
+        </section>
+
+        <section data-duration="40" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Register the device and its callbacks</h2>
           <pre><code class="language-rust" data-trim>raw_fops.open = Some(rgb_open);
 raw_fops.write = Some(rgb_write);
@@ -276,7 +421,7 @@ bindings::alloc_chrdev_region(
     &amp;mut dev, 0, 1, c_str!(&quot;rgb&quot;).as_char_ptr());
 bindings::cdev_init(cdev_ptr, ptr::from_ref(&amp;*fops));
 bindings::cdev_add(cdev_ptr, dev, 1);</code></pre><p class="snippet">Excerpts from RgbModule::init · allocations, unsafe blocks and error handling omitted</p><p>Allocate a number → attach operations → publish the device.</p>
-          <aside class="notes"><p>[RENÉ] 60 seconds · 13:15–14:15 cumulative.</p><p>Explain the three steps, not every C type. module! connects loading the module to RgbModule::init. The operations table assigns open/write callbacks; KBox gives it a stable allocated address. alloc_chrdev_region allocates the major/minor range, cdev_init associates the table, cdev_add makes that range callable. The actual source allocates cdev, wraps C calls in unsafe with safety comments, checks all return values and unwinds failures. These are separated source excerpts, not a standalone safe function. mknod remains a separate step to create the user-visible path. [PASSAGE] René follows the bytes into the write callback.</p></aside>
+          <aside class="notes"><p>[RENÉ] 40 seconds · 13:35–14:15 cumulative.</p><p>Explain the three steps, not every C type. module! connects loading the module to RgbModule::init. The operations table assigns open/write callbacks; KBox gives it a stable allocated address. alloc_chrdev_region allocates the major/minor range, cdev_init associates the table, cdev_add makes that range callable. The actual source allocates cdev, wraps C calls in unsafe with safety comments, checks all return values and unwinds failures. These are separated source excerpts, not a standalone safe function. mknod remains a separate step to create the user-visible path. [PASSAGE] René follows the bytes into the write callback.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="01" data-speaker="René">
