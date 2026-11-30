@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 230" role="img" aria-labelledby="title desc">
+  <title id="title">A conversation about code</title>
+  <desc id="desc">Two speech bubbles with a question mark and code brackets represent asking a language model to help explain code.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 24h169a19 19 0 0 1 19 19v78a19 19 0 0 1-19 19H94l-41 30v-30H37a19 19 0 0 1-19-19V43a19 19 0 0 1 19-19Z" fill="#e6eff8" stroke="#2b6cb0" stroke-width="5"/>
+    <text x="121" y="106" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="bold" text-anchor="middle" fill="#2b6cb0">?</text>
+    <path d="M157 98h126a19 19 0 0 1 19 19v67a19 19 0 0 1-19 19h-10v22l-32-22h-84a19 19 0 0 1-19-19v-67a19 19 0 0 1 19-19Z" fill="#f1ecfa" stroke="#805ad5" stroke-width="5"/>
+    <path d="m186 132-21 18 21 18m65-36 21 18-21 18m-24-44-17 53" fill="none" stroke="#805ad5" stroke-width="7"/>
+  </g>
+</svg>

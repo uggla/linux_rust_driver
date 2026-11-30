@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 108" role="img" aria-labelledby="title">
+  <title id="title">Network interfaces exchange packets</title>
+  <g stroke="#2b6cb0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M64 43v16M21 70V59h86v11" fill="none"/>
+    <rect x="42" y="6" width="44" height="37" rx="5" fill="#e6eff8"/>
+    <rect x="2" y="70" width="38" height="31" rx="5" fill="#e6eff8"/>
+    <rect x="88" y="70" width="38" height="31" rx="5" fill="#e6eff8"/>
+    <path d="M53 21h22M53 29h15M12 82h18M98 82h18"/>
+  </g>
+</svg>
