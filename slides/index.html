@@ -60,11 +60,16 @@
       .led { width:130px; height:130px; border-radius:50%; background:#e62020; border:3px solid #777; margin:30px auto; }
       .led.black { background:#000; }
       .link { font-size:.65em; }
-      .book-columns { display:grid; grid-template-columns:280px 1fr; gap:40px; align-items:center; }
-      .book-columns > div:last-child { text-align:left; font-size:.85em; }
-      .reveal .book-cover { max-height:310px; width:auto; margin:10px 0; }
+      .reveal .driver-origins h2 { margin-bottom:12px; }
+      .reveal .driver-origins > p { margin:8px 0; }
+      .book-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:860px; margin:24px auto 0; }
+      .book-columns .card { padding:18px 16px; }
+      .book-visual { display:grid; place-items:center; height:248px; }
+      .reveal .book-cover { display:block; width:auto; height:inherit; margin:0; }
+      .reveal .book-columns h3 { margin:16px 0 0; font-size:.93em; }
+      .reveal .book-columns .source-credit { margin:8px 0 0; font-size:.6em; }
       .source-credit { font-size:.45em; line-height:1.4; }
-      .reveal .floppy-video { display:block; width:800px; max-height:360px; margin:15px auto; object-fit:contain; }
+      .reveal .floppy-ejection { display:block; width:360px; height:auto; margin:15px auto; }
       .closing-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin-top:32px; text-align:center; }
       .reveal .closing-links figure { margin:0; }
       .reveal .closing-links img { display:block; width:170px; height:170px; margin:0 auto 14px; object-fit:contain; }
@@ -80,8 +85,15 @@
       .reveal .demo-rhythm-screen img { display:block; width:100%; max-width:none; max-height:310px; margin:0; border-radius:9px; object-fit:contain; }
       .reveal .demo-rhythm-lines { margin:0; font-size:1.12em; font-weight:bold; }
       .rgb-reveal { display:flex; align-items:center; justify-content:center; gap:24px; }
+      .rgb-reveal .demo-commands { flex:1; min-width:0; }
+      .reveal .rgb-reveal > .rgb-mascot { flex:0 0 142px; width:142px; height:142px; margin:0; object-fit:contain; }
       .rgb-mascot-crop { position:relative; flex:0 0 142px; height:142px; overflow:hidden; border-radius:12px; }
       .reveal .rgb-mascot-crop img { position:absolute; top:0; left:0; width:300%; max-width:none; max-height:none; margin:0; }
+      .reveal .rgb-mascot-crop.row-2 img { top:-100%; }
+      .reveal .rgb-mascot-crop.row-3 img { top:-200%; }
+      .reveal .rgb-mascot-crop.col-2 img { left:-100%; }
+      .reveal .rgb-mascot-crop.col-3 img { left:-200%; }
+      .rgb-mascot-sign { position:absolute; top:59%; left:56%; transform:translate(-50%,-50%); font-size:17px; font-weight:bold; white-space:nowrap; }
       .rgb-mascot-rays { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
       .reveal .rgb-reveal p { margin:0; }
       .demo-rhythm-lines span { display:block; padding:12px 0; }
@@ -96,17 +108,22 @@
       .compact-flow .concept-icon { height:64px; width:80px; }
 
       .vm-launch h2 { margin-bottom:16px; }
-      .vm-launch pre { font-size:16px; line-height:1.25; margin:12px auto; }
-      .vm-launch pre code { padding:12px; }
-      .reveal .vm-launch .board-overview { height:205px; margin:12px auto; }
-      .vm-launch .boot-image-note { font-size:.62em; margin:8px 0; }
-      .vm-launch .source-credit { margin:10px 0; }
+      .vm-launch pre { font-size:16px; line-height:1.2; margin:8px auto; }
+      .vm-launch pre code { padding:8px 12px; }
+      .vm-launch .board-comparison { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,1fr); gap:20px; margin:8px 0; }
+      .reveal .vm-launch .board-comparison figure { margin:0; }
+      .reveal .vm-launch .board-comparison img { display:block; width:100%; height:185px; max-width:none; margin:0; object-fit:contain; }
+      .vm-launch .board-comparison figcaption { font-size:.5em; color:#656565; }
+      .vm-launch .boot-image-note { font-size:.62em; margin:6px 0; }
+      .vm-launch .source-credit { margin:6px 0; }
 
-      .language-badge { display:inline-flex; align-items:center; justify-content:center; width:80px; height:80px; border-radius:12px; background:var(--user); color:white; font-size:2em; font-weight:bold; }
-      .learning-tools .tool-image { display:block; width:240px; height:138px; margin:12px auto 18px; object-fit:contain; }
-      .learning-tools .card { align-self:stretch; }
+      .language-badge { display:grid; place-items:center; width:160px; height:160px; border-radius:20px; background:var(--kernel); color:white; font-size:3.3em; font-weight:bold; }
+      .learning-tools { margin:28px 0; }
+      .learning-tools .tool-image { display:block; width:240px; height:120px; margin:8px auto 12px; object-fit:contain; }
+      .learning-tools .card { align-self:stretch; padding:16px 14px; font-size:.78em; }
       .learning-tools h3 { margin:8px 0; }
-      .learning-tools p { margin:12px 0; }
+      .learning-tools p { margin:8px 0; }
+      .learning-tools .references { font-size:.84em; }
       .device-types { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:35px 0; }
       .device-types h3 { margin:12px 0; }
       .device-types p { font-size:.85em; margin:18px 0; }
@@ -165,15 +182,26 @@
         <section data-duration="45" data-stage="intro" data-speaker="René">
           <h2>Software can move something.</h2>
           <p>A motorized Mac disk drive.</p>
-          <video class="floppy-video" src="videos/mac-floppy-ejection.mp4" aria-label="A Macintosh ejects a floppy disk" controls muted loop playsinline preload="metadata" data-autoplay></video>
+          <img class="floppy-ejection" src="images/eject.gif" alt="The cursor selects Eject in the Macintosh Finder, then the floppy disk slides out of the drive.">
           <p>As a child, this blew my mind. <span role="img" aria-label="Mind blown">🤯</span></p>
-          <p class="source-credit"><a href="https://www.youtube.com/watch?v=JPMvErNcoGA">Macintosh SE/30 Ejecting a Floppy — Gregory Pushins</a> · final 5 seconds</p>
-          <aside class="notes"><p>[RENÉ] 45 seconds · 01:15–02:00 cumulative.</p><p>Personal story to elaborate with René: that fascination started when I was a child. Keep one concrete childhood memory. Do not invent a Mac model, year or extra anecdote: the SE/30 in this video illustrates the mechanism and does not identify René’s childhood Mac. The local clip loops silently on entering the slide and pauses on leaving. It contains the last 5 seconds of the video stream from Gregory Pushins, “Macintosh SE/30 Ejecting a Floppy”: https://www.youtube.com/watch?v=JPMvErNcoGA, retrieved 2026-11-10. Trimmed from the end of the video stream, audio removed, encoded as H.264 MP4 for playback without a network connection. Source attribution remains visible below the clip. [PASSAGE] René: then I grew up and learned that drivers make this possible.</p></aside>
+          <aside class="notes"><p>[RENÉ] 45 seconds · 01:15–02:00 cumulative.</p><p>Tell the childhood story while pointing out the two moments in the GIF: choosing Eject on screen and seeing the disk move. The animation supplied by René illustrates the mechanism. [PASSAGE] René: then I grew up and learned that drivers make this possible.</p></aside>
         </section>
 
-        <section data-duration="30" data-stage="intro" data-speaker="René">
+        <section class="driver-origins" data-duration="30" data-stage="intro" data-speaker="René">
           <h2>Then I grew up…</h2>
-          <div class="book-columns"><div><img class="book-cover" src="images/linux-device-drivers-3.jpg" alt="Cover of Linux Device Drivers, third edition"><p class="source-credit">O’Reilly · Corbet, Rubini &amp; Kroah-Hartman<br><a href="https://lwn.net/Kernel/LDD3/">Linux Device Drivers, 3rd edition</a></p></div><div><p>…and learned that drivers make this possible.</p><p>But getting started felt daunting.</p><p><strong>Read the book. Make sense of the kernel’s C code.</strong></p><p><span class="language-badge" aria-label="C programming language">C</span></p></div></div>
+          <p>…and learned that drivers make this possible.</p>
+          <p>But getting started felt daunting.</p>
+          <div class="book-columns">
+            <div class="card">
+              <div class="book-visual"><img class="book-cover" src="images/linux-device-drivers-3.jpg" alt="Cover of Linux Device Drivers, third edition"></div>
+              <h3>Read the book.</h3>
+              <p class="source-credit"><a href="https://lwn.net/Kernel/LDD3/">Linux Device Drivers, 3rd edition</a><br>O’Reilly · Corbet, Rubini &amp; Kroah-Hartman</p>
+            </div>
+            <div class="card kernel">
+              <div class="book-visual"><span class="language-badge" aria-hidden="true">C</span></div>
+              <h3>Make sense of the kernel’s C code.</h3>
+            </div>
+          </div>
           <aside class="notes"><p>[RENÉ] 30 seconds · 02:00–02:30 cumulative.</p><p>Connect the childhood fascination to learning what a driver is. This slide presents the classic learning tools: the Linux Device Drivers book, C and kernel sources. Do not invent when René read a particular edition. The next slide introduces the tools we can use today. LDD3 covers Linux 2.6.10 and C, so it is a conceptual reference, not our current Rust API manual. Book and authors: <a href="https://lwn.net/Kernel/LDD3/">Linux Device Drivers, third edition</a>, by Jonathan Corbet, Alessandro Rubini and Greg Kroah-Hartman. Cover: O’Reilly Media, from the <a href="https://books.apple.com/us/book/linux-device-drivers/id396889579">Apple Books listing</a>, downloaded 2026-11-10, unmodified.</p></aside>
         </section>
 
@@ -193,12 +221,13 @@
             <div class="card kernel">
               <img class="tool-image" src="images/rust-ferris.svg" alt="Ferris, the Rust crab">
               <h3>Rust in the kernel</h3>
-              <p>First added in Linux 6.1 (2022).</p>
+              <p>First added in Linux 6.1 (2022).<br><strong>Miguel Ojeda</strong> is the main maintainer.</p>
               <p>Drivers can use Rust bindings and safe APIs to work with the kernel.</p>
               <p>Safe Rust helps prevent memory errors in driver logic.</p>
-              <p>
+              <p class="references">
                 <a href="https://docs.kernel.org/rust/index.html">Linux kernel Rust documentation</a><br>
-                <a href="https://github.com/torvalds/linux/blob/v6.18/samples/rust/rust_misc_device.rs">Example: Rust character device</a>
+                <a href="https://github.com/torvalds/linux/blob/v6.18/samples/rust/rust_misc_device.rs">Example: Rust character device</a><br>
+                <a href="https://en.wikipedia.org/wiki/Rust_for_Linux">Rust for Linux on Wikipedia</a>
               </p>
             </div>
           </div>
@@ -243,13 +272,14 @@
 
         <section data-duration="30" data-stage="intro" data-speaker="Cyril">
           <h2>Looking for something to control</h2>
-          <div class="flow"><div class="card hardware"><img class="concept-icon" src="images/illustrations/laptop.svg" alt="">Lenovo LED<br><small>proprietary / firmware barrier</small></div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/led.svg" alt="">A simple LED<br><small>driver already exists</small></div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/keyboard.svg" alt="">Keyboard LED<br><small>driver already exists</small></div></div>
-          <aside class="notes"><p>[CYRIL] 30 seconds · 04:00–04:30 cumulative.</p><p>Suggested speaking slot: tell this exploration in your own words with René; do not attribute experiments you did not do. The repeated discovery is that Linux already has drivers for these ideas. [PASSAGE] René continues the search.</p></aside>
+          <div class="flow"><div class="card hardware"><img class="concept-icon" src="images/illustrations/laptop.svg" alt="">Lenovo LED<br><small>proprietary / firmware barrier</small></div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/keyboard.svg" alt="">Keyboard LED<br><small>driver already exists<br><code>/sys/class/leds</code></small></div></div>
+          <aside class="notes"><p>[CYRIL] 30 seconds · 04:00–04:30 cumulative.</p><p>Explain what got in the way with the Lenovo LED and how Linux already provides a driver for the keyboard LED. [PASSAGE] René continues the search.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="intro" data-speaker="René">
           <h2>Then we changed the question</h2>
           <div class="flow"><div class="card hardware"><img class="concept-icon" src="images/illustrations/board.svg" alt="">Raspberry Pi GPIO<br><small>driver already exists</small></div><span class="arrow">→</span><div class="card kernel"><img class="concept-icon" src="images/illustrations/cpu.svg" alt="">ARM gives us an idea</div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/led.svg" alt="">Build our own peripheral</div></div>
+          <p class="muted">ARM development boards often make it easy to add custom hardware.</p>
           <div class="takeaway rgb-reveal">
             <div class="rgb-mascot-crop">
               <img src="images/rgb-mascot-sheet.png" alt="Our RGB mascot with a red LED for a head">
@@ -264,7 +294,7 @@
                 </g>
               </svg>
             </div>
-            <p>We chose to drive an RGB LED so we could see the effect of each command.</p>
+            <p>We chose to drive our RGB LED controller so we could see the effect of each command.</p>
           </div>
           <aside class="notes"><p>[RENÉ] 30 seconds · 04:30–05:00 cumulative.</p><p>The Raspberry Pi experiment gave us the idea to design our own peripheral for ARM. We chose an RGB LED. By changing the red, green and blue values, we can see what our commands do. With our device chosen, introduce how we will build and demonstrate it.</p></aside>
         </section>
@@ -286,7 +316,7 @@
 
         <section data-duration="30" data-stage="intro" data-speaker="René">
           <h2>QEMU can emulate our hardware</h2>
-          <div class="illustrated-columns"><img class="project-portrait" src="images/qemu-logo.svg" alt="QEMU mascot"><div><p>A fantastic project: CPUs, boards and peripherals in software.</p><p>The user experience can be rough.</p><p><strong>3.5 million lines</strong> can feel intimidating.</p></div></div><p class="source-credit">3,545,344 text lines · QEMU revision 8f1d3b586f<br>Includes comments, blank lines, documentation and tests.</p>
+          <div class="illustrated-columns"><img class="project-portrait" src="images/qemu-logo.svg" alt="QEMU mascot"><div><p>Originally created by <strong>Fabrice Bellard</strong>.</p><p>A fantastic project: CPUs, boards and peripherals in software.</p><p>The user experience can be rough.</p><p><strong>3.5 million lines</strong> can feel intimidating.</p></div></div><p class="source-credit">3,545,344 text lines · QEMU revision 8f1d3b586f<br>Includes comments, blank lines, documentation and tests.</p>
           <aside class="notes"><p>[RENÉ] 30 seconds · 05:15–05:45 cumulative.</p><p>After the Raspberry Pi / ARM idea, introduce QEMU as the way to implement our own peripheral and run a real guest Linux driver against it. The comments about UX and intimidation are our experience, not a benchmark. We only need one small device model. SIZE CHECK (2026-11-10): QEMU submodule 8f1d3b586f1265023f75ea9c227c35d463321aef has 3,545,344 physical lines across 10,826 tracked UTF-8 text files; includes comments, blank lines, docs and tests, excludes binaries, symlinks and nested submodule contents. Count files from git ls-files -z, read UTF-8 files and sum len(bytes.splitlines()). This is a text-line count, not SLOC; 20 million was not substantiated. Upstream also stresses scope-dependent totals: <a href="https://www.qemu.org/2026/09/23/bugs/">QEMU, Bugpocalypse (2026-09-23)</a> reports 5–11.5 million depending on counting. These are different scopes, not directly comparable figures. [PASSAGE] René shows how the virtual hardware connects to the board.</p><p>Image: “Kew the Angry Emu”, Benoît Canet / QEMU Community, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unmodified copy of vendor/qemu/ui/icons/qemu.svg; original attribution and license metadata retained in the SVG.</p></aside>
         </section>
 
@@ -401,18 +431,33 @@ case RGB_LED_REG_APPLY:
   -device virtio-net-device,netdev=net0 \
   -chardev socket,id=rgb_led,path=.build/rgb-led.sock,server=on,wait=off \
   -global rgb-led.chardev=rgb_led</code></pre>
-          <img class="visual-diagram board-overview" src="images/board.png" alt="Conceptual ARM board, system bus and RGB controller MMIO registers driving a three-channel RGB LED">
+          <div class="board-comparison">
+            <figure>
+              <img src="images/board.png" alt="Conceptual ARM board, system bus and RGB controller MMIO registers driving a three-channel RGB LED">
+              <figcaption>Our virtual ARM board with the RGB controller</figcaption>
+            </figure>
+            <figure>
+              <img src="images/raspberry-pi-4.jpg" alt="Top view of a Raspberry Pi 4 Model B development board">
+              <figcaption>Physical ARM board · Raspberry Pi 4</figcaption>
+            </figure>
+          </div>
           <p class="boot-image-note">A compatible ARM64 distro works here, and we’ll build our own image after the demo.</p>
           <p class="source-credit">Demo shortcut: <code>make run RGB_DRIVER_STAGE=01-character-device</code></p>
-          <aside class="notes"><p>[RENÉ] 25 seconds · 08:50–09:15 cumulative.</p><p>HOST command, from the repository root, shown to explain the VM setup; the guest is already booted before the talk. This is the launch configuration from Makefile run, with relative paths and an IMAGES variable for readability. The target additionally creates .build/tmp and sets TMPDIR. Focus on -machine virt, -kernel and the root disk; the remaining flags provide the serial console, SSH forwarding and the LED observation socket. rgb-led is instantiated by our patched virt board: no separate -device rgb-led flag is needed. The Make shortcut prepares dependencies, so do not invoke a rebuild live. The command configures a Cortex-A57 and one GiB of RAM. The supplied board.png is a conceptual view of an ARM system bus, the RGB controller and its LED outputs. The PWM circuit illustrates a physical implementation; our QEMU model updates channel values directly. STATUS is used for the stage-06 operation and is explained later. The device IRQ is connected to GIC SPI 10 by integrations/qemu/0001-hw-arm-wire-the-RGB-LED-device-into-virt.patch. The IRQ is used only by stage 06; postpone those details. Keep the same VM through all driver stages.</p><p>[PASSAGE] Cyril: can we use these registers before writing a driver?</p></aside>
+          <aside class="notes"><p>[RENÉ] 25 seconds · 08:50–09:15 cumulative.</p><p>HOST command, from the repository root, shown to explain the VM setup; the guest is already booted before the talk. This is the launch configuration from Makefile run, with relative paths and an IMAGES variable for readability. The target additionally creates .build/tmp and sets TMPDIR. Focus on -machine virt, -kernel and the root disk; the remaining flags provide the serial console, SSH forwarding and the LED observation socket. rgb-led is instantiated by our patched virt board: no separate -device rgb-led flag is needed. The Make shortcut prepares dependencies, so do not invoke a rebuild live. The command configures a Cortex-A57 and one GiB of RAM. The supplied board.png is a conceptual view of an ARM system bus, the RGB controller and its LED outputs. The PWM circuit illustrates a physical implementation; our QEMU model updates channel values directly. STATUS is used for the stage-06 operation and is explained later. The device IRQ is connected to GIC SPI 10 by integrations/qemu/0001-hw-arm-wire-the-RGB-LED-device-into-virt.patch. The IRQ is used only by stage 06; postpone those details. Keep the same VM through all driver stages.</p><p>The Raspberry Pi photo gives a physical example of an ARM board. Our guest runs on QEMU’s <code>virt</code> machine. Photo by Laserlicht, <a href="https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4_Model_B_-_Top.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Uses the Commons thumbnail of the version cropped by Koavf.</p><p>[PASSAGE] Cyril: can we use these registers before writing a driver?</p></aside>
         </section>
 
         <section data-duration="90" data-stage="hardware" data-speaker="Cyril" class="demo" data-demo="hardware">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · Talk directly to registers</h2>
-          <pre><code class="language-shell" data-trim>devmem 0x090d0000 32 0xff
+          <div class="rgb-reveal">
+            <pre><code class="language-shell" data-trim>devmem 0x090d0000 32 0xff
 devmem 0x090d0004 32 0x00
 devmem 0x090d0008 32 0x00
-devmem 0x090d000c 32 0x01</code></pre><p>Observe: the circle turns red.</p>
+devmem 0x090d000c 32 0x01</code></pre>
+            <div class="rgb-mascot-crop row-2">
+              <img src="images/rgb-mascot-sheet.png" alt="The red LED mascot with sparks">
+            </div>
+          </div>
+          <p>Observe: the circle turns red.</p>
           <aside class="notes"><p>[CYRIL] 90 seconds · 09:15–10:45 cumulative.</p><p>PREP: boot the prebuilt stage-01 VM before the talk; keep rgb unloaded. Host: uv run tools/rgb_viewer.py. QEMU must have been launched with make run RGB_DRIVER_STAGE=01-character-device so the Unix color socket is configured. Commands shown are GUEST commands. Optional monitor inspection: Ctrl-a c, xp /4wx 0x090d0000, Ctrl-a c. Do not spend time on the monitor if behind. EXPECT: rgb-led: apply RGB(255, 0, 0). FALLBACK: state the expected red circle using this slide; do not pretend a failed demo succeeded. Stop at 90s. [PASSAGE] René introduces the Linux system that will run our driver.</p></aside>
         </section>
 
@@ -566,11 +611,17 @@ Some((
 
         <section data-duration="120" data-stage="01" data-speaker="Cyril" class="demo" data-demo="01">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Demo · Linux receives the color</h2>
-          <pre><code class="language-shell" data-trim>modprobe rgb
+          <div class="rgb-reveal">
+            <pre><code class="language-shell" data-trim>modprobe rgb
 lsmod
 major=$(awk &#x27;$2 == &quot;rgb&quot; { print $1 }&#x27; /proc/devices)
 mknod /dev/rgb c &quot;$major&quot; 0
-echo 00FF00 &gt; /dev/rgb</code></pre><p>Observe: Linux logs green. The LED stays red.</p>
+echo 00FF00 &gt; /dev/rgb</code></pre>
+            <div class="rgb-mascot-crop col-2">
+              <img src="images/rgb-mascot-sheet.png" alt="The red LED mascot sitting down">
+            </div>
+          </div>
+          <p>Observe: Linux logs green. The LED stays red.</p>
           <aside class="notes"><p>[CYRIL] 120 seconds · 15:00–17:00 cumulative.</p><p>GUEST commands. PREP: stage-01 VM kept from hardware demo, rgb not loaded, /dev/rgb not yet created. The prior hardware demo left the LED red: green is deliberately different so no hardware update is obvious. EXPECT: requested color r=0 g=255 b=0; no QEMU apply line. FALLBACK: point to the expected contrast on the slide. Limit loading/node setup to this demo, 120s maximum.</p></aside>
         </section>
 
@@ -621,9 +672,15 @@ unsafe {
 
         <section data-duration="90" data-stage="02" data-speaker="Cyril" class="demo" data-demo="02">
           <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The write reaches hardware</h2>
-          <pre><code class="language-shell" data-trim>rmmod rgb
+          <div class="rgb-reveal">
+            <pre><code class="language-shell" data-trim>rmmod rgb
 insmod /tmp/rgb-02.ko
-echo 00FF00 &gt; /dev/rgb</code></pre><p>Observe: Linux and QEMU agree. The LED turns green.</p>
+echo 00FF00 &gt; /dev/rgb</code></pre>
+            <div class="rgb-mascot-crop col-3">
+              <img src="images/rgb-mascot-sheet.png" alt="The LED mascot celebrating with both arms raised">
+            </div>
+          </div>
+          <p>Observe: Linux and QEMU agree. The LED turns green.</p>
           <aside class="notes"><p>[CYRIL] 90 seconds · 20:00–21:30 cumulative.</p><p>PREP HOST: all six modules built and copied before the talk as /tmp/rgb-01.ko through rgb-06.ko. Example copy: scp -O -P 2222 .build/buildroot-output/02-mmio-fixed/build/linux-6.18.7/samples/rust/rgb.ko root@localhost:/tmp/rgb-02.ko. GUEST: lsmod after rmmod/insmod when useful; check major remains the same and recreate node only if it changed. EXPECT Linux wrote MMIO color and QEMU apply RGB(0,255,0). FALLBACK: explain those two expected observations. Stop at 90s. [PASSAGE] René: what if the hardware address changes?</p></aside>
         </section>
 
@@ -670,10 +727,17 @@ let mmio = KBox::pin_init(
 
         <section data-duration="60" data-stage="03" data-speaker="Cyril" class="demo" data-demo="03" data-cut-candidate="true">
           <p class="eyebrow">Stage 03 · Device Tree</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · Discovery replaces the fixed address</h2>
-          <pre><code class="language-shell" data-trim>rmmod rgb
+          <div class="rgb-reveal">
+            <pre><code class="language-shell" data-trim>rmmod rgb
 insmod /tmp/rgb-03.ko
 dmesg | tail
-echo 0000FF &gt; /dev/rgb</code></pre><p>Observe: <code>platform device matched</code>, then blue.</p>
+echo 0000FF &gt; /dev/rgb</code></pre>
+            <div class="rgb-mascot-crop row-3">
+              <img src="images/rgb-mascot-sheet.png" alt="The LED mascot holding a sign">
+              <span class="rgb-mascot-sign">I'm here</span>
+            </div>
+          </div>
+          <p>Observe: <code>platform device matched</code>, then blue.</p>
           <aside class="notes"><p>[CYRIL] 60 seconds · 23:30–24:30 cumulative.</p><p>Precopied module; same running VM and node. Identify the probe log before sending the color. FALLBACK: the match message and expected blue are stated here. Stop at 60s. [PASSAGE] René: writing a color is useful; now request an operation.</p></aside>
         </section>
 
@@ -708,9 +772,15 @@ match cmd {
 
         <section data-duration="90" data-stage="04" data-speaker="Cyril" class="demo" data-demo="04">
           <p class="eyebrow">Stage 04 · Synchronous ioctl</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The application waits</h2>
-          <pre><code class="language-shell" data-trim>rmmod rgb
+          <div class="rgb-reveal">
+            <pre><code class="language-shell" data-trim>rmmod rgb
 insmod /tmp/rgb-04.ko
-time python3 /tmp/rgb_ioctl_cycle.py /dev/rgb</code></pre><p>Observe: R → G → B, then Python returns (~3 s).</p>
+time python3 /tmp/rgb_ioctl_cycle.py /dev/rgb</code></pre>
+            <div class="rgb-mascot-crop col-2 row-2">
+              <img src="images/rgb-mascot-sheet.png" alt="The LED mascot">
+            </div>
+          </div>
+          <p>Observe: R → G → B, then Python returns (~3 s).</p>
           <aside class="notes"><p>[CYRIL] 90 seconds · 27:00–28:30 cumulative.</p><p>PREP: copy driver/rgb_ioctl_cycle.py to /tmp before the talk. Ask for a prediction, run, interpret the time output. This is its own demo, distinct from stage 05. FALLBACK: explain the expected three-second return shown here. Stop at 90s. [PASSAGE] René: can we return earlier?</p></aside>
         </section>
 
@@ -731,9 +801,15 @@ time python3 /tmp/rgb_ioctl_cycle.py /dev/rgb</code></pre><p>Observe: R → G �
 
         <section data-duration="60" data-stage="05" data-speaker="Cyril" class="demo" data-demo="05" data-cut-candidate="true">
           <p class="eyebrow">Stage 05 · Workqueue</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · Python returns before the colors finish</h2>
-          <pre><code class="language-shell" data-trim>rmmod rgb
+          <div class="rgb-reveal">
+            <pre><code class="language-shell" data-trim>rmmod rgb
 insmod /tmp/rgb-05.ko
-time python3 /tmp/rgb_ioctl_cycle.py /dev/rgb</code></pre><p>Observe: Python returns; R → G → B continues.</p>
+time python3 /tmp/rgb_ioctl_cycle.py /dev/rgb</code></pre>
+            <div class="rgb-mascot-crop col-3 row-2">
+              <img src="images/rgb-mascot-sheet.png" alt="The LED mascot pointing to the right">
+            </div>
+          </div>
+          <p>Observe: Python returns; R → G → B continues.</p>
           <aside class="notes"><p>[CYRIL] 60 seconds · 29:45–30:45 cumulative.</p><p>Same client as stage 04. Let the worker finish before replacing the module. FALLBACK: contrast the immediate return with the continuing expected cycle. Stop at 60s. [PASSAGE] René: now move the operation into hardware.</p></aside>
         </section>
 
@@ -802,11 +878,18 @@ self.done.notify_all();</code></pre><p class="snippet">Essential excerpt · surr
 
         <section data-duration="210" data-stage="06" data-speaker="Cyril" class="demo" data-demo="06">
           <p class="eyebrow">Stage 06 · Hardware + IRQ</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The hardware wakes the application</h2>
-          <pre><code class="language-shell" data-trim>rmmod rgb
+          <div class="rgb-reveal">
+            <div class="demo-commands">
+              <pre><code class="language-shell" data-trim>rmmod rgb
 insmod /tmp/rgb-06.ko
-python3 /tmp/rgb_ioctl_fade.py --duration-ms 10000</code></pre><pre><code class="language-shell" data-trim># Second guest terminal; use the PID printed by Python
+python3 /tmp/rgb_ioctl_fade.py --duration-ms 10000</code></pre>
+              <pre><code class="language-shell" data-trim># Second guest terminal; use the PID printed by Python
 grep &#x27;^State:&#x27; /proc/123/status
-grep rgb /proc/interrupts</code></pre><p>Observe: red → black, IRQ count +1, WAIT returns.</p>
+grep rgb /proc/interrupts</code></pre>
+            </div>
+            <img class="rgb-mascot" src="images/rgb-mascot-autonomous.png" alt="The LED mascot turns its own dimmer knob and gives a thumbs-up">
+          </div>
+          <p>Observe: red → black, IRQ count +1, WAIT returns.</p>
           <aside class="notes"><p>[CYRIL] 210 seconds · 35:30–39:00 cumulative.</p><p>PREP: /tmp/rgb_ioctl_fade.py copied; visualizer already running on host; second SSH guest terminal open. Keep the SAME stage-01 VM and load stage 06, do not reboot. Record grep rgb /proc/interrupts BEFORE starting; note PID printed, inspect S during the 10-second fade, compare counter AFTER. Point at QEMU fade complete, raising IRQ; Rust completion IRQ received, acknowledging; Python WAIT returned. Default is 3 seconds; 10 seconds leaves time for inspection. No compilation live. FALLBACK: describe the expected three observations from this slide and return to the conclusion; stop troubleshooting at the 210s budget. [PASSAGE] René shares what surprised him about the tools.</p></aside>
         </section>
 
