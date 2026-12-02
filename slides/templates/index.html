@@ -134,16 +134,16 @@
   <body>
     <div class="reveal">
       <div class="slides">
-        <section data-duration="15" data-stage="intro" data-speaker="René">
+        <section data-duration="15" data-stage="intro" data-speaker="Cyril">
           <h1>User Space, Kernel, Hardware</h1>
           <h3>Exploring Linux Drivers with Rust</h3><img src="images/snowcamp_logo.png" alt="Snowcamp" width="170"><p>Cyril Marin &amp; René Ribaud</p>
-          <aside class="notes"><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. 40:30 prepared + 4:30 margin; Q&amp;A after 45. Approximate lead time: René 24:20 / Cyril 16:10, demos included. Rehearsal required: these are targets, not measured delivery times.</p><table><tr><th>Part</th><th>Total</th><th>Demo</th><th>René</th><th>Cyril</th></tr><tr><td>Introduction</td><td>05:45</td><td>—</td><td>04:30</td><td>01:15</td></tr><tr><td>QEMU</td><td>05:00</td><td>01:30</td><td>02:45</td><td>02:15</td></tr><tr><td>Linux &amp; Buildroot</td><td>00:45</td><td>—</td><td>00:15</td><td>00:30</td></tr><tr><td>01</td><td>06:00</td><td>02:00</td><td>03:30</td><td>02:30</td></tr><tr><td>02</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>03</td><td>03:00</td><td>01:00</td><td>01:45</td><td>01:15</td></tr><tr><td>04</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>05</td><td>02:15</td><td>01:00</td><td>00:45</td><td>01:30</td></tr><tr><td>06</td><td>08:15</td><td>03:30</td><td>04:45</td><td>03:30</td></tr><tr><td>Conclusion</td><td>01:30</td><td>—</td><td>01:05</td><td>00:25</td></tr><tr><td>Total</td><td>40:30</td><td>12:00</td><td>24:20</td><td>16:10</td></tr></table><p>PRE-FLIGHT: build all stages before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy each built module to /tmp/rgb-01.ko … /tmp/rgb-06.ko and both driver Python clients to /tmp. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. No builds during the talk. Wait for workers to finish and close clients before rmmod. Stage 03 and 05 are optional cuts only after rehearsal; cut their whole blocks and use the transition written in their notes. Demos have explicit stop times and fallback observations; no recordings are assumed available.</p><p>[RENÉ] 15 seconds · 00:00–00:15 cumulative.</p><p>Welcome. Promise one complete trip from a program to hardware and back.</p></aside>
+          <aside class="notes"><p>[CYRIL] 15 seconds · 00:00–00:15 cumulative.</p><p>Welcome, and thanks for joining us! We’re not Linux driver experts. We want to explore low-level programming together and show, step by step, how code can control a piece of hardware.</p><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. 40:30 prepared + 4:30 margin; Q&amp;A after 45. Approximate lead time: René 23:40 / Cyril 16:50, demos included. Rehearsal required: these are targets, not measured delivery times.</p><table><tr><th>Part</th><th>Total</th><th>Demo</th><th>René</th><th>Cyril</th></tr><tr><td>Introduction</td><td>05:45</td><td>—</td><td>04:00</td><td>01:45</td></tr><tr><td>QEMU</td><td>05:00</td><td>01:30</td><td>02:35</td><td>02:25</td></tr><tr><td>Linux &amp; Buildroot</td><td>00:45</td><td>—</td><td>00:15</td><td>00:30</td></tr><tr><td>01</td><td>06:00</td><td>02:00</td><td>03:30</td><td>02:30</td></tr><tr><td>02</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>03</td><td>03:00</td><td>01:00</td><td>01:45</td><td>01:15</td></tr><tr><td>04</td><td>04:00</td><td>01:30</td><td>02:30</td><td>01:30</td></tr><tr><td>05</td><td>02:15</td><td>01:00</td><td>00:45</td><td>01:30</td></tr><tr><td>06</td><td>08:15</td><td>03:30</td><td>04:45</td><td>03:30</td></tr><tr><td>Conclusion</td><td>01:30</td><td>—</td><td>01:05</td><td>00:25</td></tr><tr><td>Total</td><td>40:30</td><td>12:00</td><td>23:40</td><td>16:50</td></tr></table><p>PRE-FLIGHT: build all stages before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy each built module to /tmp/rgb-01.ko … /tmp/rgb-06.ko and both driver Python clients to /tmp. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. No builds during the talk. Wait for workers to finish and close clients before rmmod. Stage 03 and 05 are optional cuts only after rehearsal; cut their whole blocks and use the transition written in their notes. Demos have explicit stop times and fallback observations; no recordings are assumed available.</p></aside>
         </section>
 
-        <section data-duration="15" data-stage="intro" data-speaker="René" data-background="images/snowcamp_sponsors.png" data-background-size="cover">
+        <section data-duration="15" data-stage="intro" data-speaker="Cyril" data-background="images/snowcamp_sponsors.png" data-background-size="cover">
 
 
-          <aside class="notes"><p>[RENÉ] 15 seconds · 00:15–00:30 cumulative.</p><p>Acknowledge sponsors briefly; do not read every logo.</p></aside>
+          <aside class="notes"><p>[CYRIL] 15 seconds · 00:15–00:30 cumulative.</p><p>Thank the sponsors, then move on to your own introduction.</p></aside>
         </section>
 
         <section data-duration="45" data-stage="intro" data-speaker="Both">
@@ -176,7 +176,7 @@
             </div>
           </div>
 
-          <aside class="notes"><p>[BOTH] 45 seconds · 00:30–01:15 cumulative.</p><p>[RENÉ — 30s] Brief introduction. [CYRIL — 15s] Introduce yourself in your own words. [PASSAGE] René takes the personal story.</p><p>Speaker portraits edited from the existing photos with the built-in image_gen tool, keeping their faces recognizable. Original files are retained. Prompt set: slides/images/scientists-prompts.txt.</p></aside>
+          <aside class="notes"><p>[BOTH] 45 seconds · 00:30–01:15 cumulative.</p><p>[CYRIL — 15s] Introduce yourself, then hand over to René. [RENÉ — 30s] Introduce yourself and continue with the Macintosh story on the next slide.</p><p>Speaker portraits edited from the existing photos with the built-in image_gen tool, keeping their faces recognizable. Original files are retained. Prompt set: slides/images/scientists-prompts.txt.</p></aside>
         </section>
 
         <section data-duration="45" data-stage="intro" data-speaker="René">
@@ -231,10 +231,10 @@
               </p>
             </div>
           </div>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 02:30–03:00 cumulative.</p><p>The comparison is about available learning tools, not a claim that books or C have disappeared. LLMs can explain unfamiliar code and APIs and help interpret errors; Rust gives us ownership tools for resources. We still compile and run the real VM. The user knows what Rust is; do not assume knowledge of ownership syntax here. Explain the role of a driver on the next slide. Ferris illustration: Karen Rustad Tölva, <a href="https://rustacean.net/">rustacean.net</a>, happy variant (rustacean-flat-happy.svg), downloaded 2026-11-30. The creator waives copyright and related rights on that site. Unmodified local copy. The LLM conversation illustration is an original SVG for these slides.</p></aside>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 02:30–03:00 cumulative.</p><p>The comparison is about available learning tools, not a claim that books or C have disappeared. LLMs can explain unfamiliar code and APIs and help interpret errors; Rust gives us ownership tools for resources. We still compile and run the real VM. The user knows what Rust is; do not assume knowledge of ownership syntax here. [PASSAGE] Cyril explains what a driver does. Ferris illustration: Karen Rustad Tölva, <a href="https://rustacean.net/">rustacean.net</a>, happy variant (rustacean-flat-happy.svg), downloaded 2026-11-30. The creator waives copyright and related rights on that site. Unmodified local copy. The LLM conversation illustration is an original SVG for these slides.</p></aside>
         </section>
 
-        <section data-duration="30" data-stage="intro" data-speaker="René">
+        <section data-duration="30" data-stage="intro" data-speaker="Cyril">
           <h2>What is a driver?</h2>
           <p>Software that lets an operating system use a device.</p>
           <div class="flow driver-flow">
@@ -256,7 +256,7 @@
               <strong>Device</strong><br>Performs the operation
             </div>
           </div>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 03:00–03:30 cumulative.</p><p>The driver is a common point of access for applications that use the device. It translates requests into operations the hardware understands and can queue or serialize requests when the device requires it. [PASSAGE] Cyril shows three common Linux device interfaces.</p></aside>
+          <aside class="notes"><p>[CYRIL] 30 seconds · 03:00–03:30 cumulative.</p><p>The driver is a common point of access for applications that use the device. It translates requests into operations the hardware understands and can queue or serialize requests when the device requires it.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="intro" data-speaker="Cyril">
@@ -267,13 +267,13 @@
             <div class="card user"><img class="concept-icon" src="images/illustrations/network.svg" alt=""><h3>Network</h3><p>Packets</p><small>Ethernet / Wi-Fi</small></div>
             <div class="card user"><img class="concept-icon" src="images/illustrations/terminal.svg" alt=""><h3>Character</h3><p>Bytes + commands</p><small>Serial ports / terminals</small></div>
           </div>
-          <aside class="notes"><p>[CYRIL] 30 seconds · 03:30–04:00 cumulative.</p><p>Block devices expose storage as numbered blocks. Network interfaces exchange packets. Character devices expose file operations that can carry text, binary data and device-specific commands. The available operations depend on the driver. [PASSAGE] Cyril explains how we looked for a device to control.</p></aside>
+          <aside class="notes"><p>[CYRIL] 30 seconds · 03:30–04:00 cumulative.</p><p>Block devices expose storage as numbered blocks. Network interfaces exchange packets. Character devices expose file operations that can carry text, binary data and device-specific commands. We chose to write a character driver because it gives us the simplest interface for this demo. We just need to send a few bytes and commands. [PASSAGE] René explains how we looked for a device to control.</p></aside>
         </section>
 
-        <section data-duration="30" data-stage="intro" data-speaker="Cyril">
+        <section data-duration="30" data-stage="intro" data-speaker="René">
           <h2>Looking for something to control</h2>
           <div class="flow"><div class="card hardware"><img class="concept-icon" src="images/illustrations/laptop.svg" alt="">Lenovo LED<br><small>proprietary / firmware barrier</small></div><span class="arrow">→</span><div class="card hardware"><img class="concept-icon" src="images/illustrations/keyboard.svg" alt="">Keyboard LED<br><small>driver already exists<br><code>/sys/class/leds</code></small></div></div>
-          <aside class="notes"><p>[CYRIL] 30 seconds · 04:00–04:30 cumulative.</p><p>Explain what got in the way with the Lenovo LED and how Linux already provides a driver for the keyboard LED. [PASSAGE] René continues the search.</p></aside>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 04:00–04:30 cumulative.</p><p>Explain what got in the way with the Lenovo LED and how Linux already provides a driver for the keyboard LED.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="intro" data-speaker="René">
@@ -330,17 +330,17 @@
         <section data-duration="45" data-stage="hardware" data-speaker="Cyril">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>We decide how our RGB device works</h2>
           <img class="visual-diagram" src="images/illustrations/rgb-apply.svg" alt="Prepare red 255, green 0 and blue 0, write APPLY, observe a red LED"><p class="takeaway">Set the three color channels, then write <code>1</code> to <code>APPLY</code> to update the LED.</p>
-          <aside class="notes"><p>[CYRIL] 45 seconds · 06:00–06:45 cumulative.</p><p>We chose to let the driver prepare all three color channels before updating the LED with a single write to APPLY. Ask what might happen if APPLY is written before all three channels. [PASSAGE] René explains where the device is mapped on the board.</p></aside>
+          <aside class="notes"><p>[CYRIL] 45 seconds · 06:00–06:45 cumulative.</p><p>We chose to let the driver prepare all three color channels before updating the LED with a single write to APPLY. Ask what might happen if APPLY is written before all three channels.</p></aside>
         </section>
 
-        <section data-duration="10" data-stage="hardware" data-speaker="René">
+        <section data-duration="10" data-stage="hardware" data-speaker="Cyril">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Choose a base address for our device</h2>
           <div class="flow"><div class="card hardware">ARM virt board</div><span class="arrow">→</span><div class="card hardware"><code>0x090d0000</code><br>Base address</div><span class="arrow">→</span><div class="card hardware">RGB registers</div></div>
           <p>We assign the device a free range in the board’s address map.</p>
           <aside class="notes">
-            <p>[RENÉ] 10 seconds · 06:45–06:55 cumulative.</p>
+            <p>[CYRIL] 10 seconds · 06:45–06:55 cumulative.</p>
             <p>We picked 0x090d0000 as the start of a free 256-byte range on the system bus. To find a free range, check the board’s memory map in its documentation. For our virtual board, check <code>base_memmap[]</code> in QEMU’s <code>hw/arm/virt.c</code>. Check both the start and size of each existing region to avoid overlaps.</p>
-            <p>Next, show the main functions behind this window.</p>
+            <p>[PASSAGE] René shows the main functions behind this window.</p>
           </aside>
         </section>
 
@@ -464,7 +464,7 @@ devmem 0x090d000c 32 0x01</code></pre>
         <section data-duration="15" data-stage="environment" data-speaker="René">
           <h2>Linux is the kernel in our VM</h2>
           <div class="illustrated-columns"><img class="project-portrait" src="images/linux-tux.png" alt="Tux, the Linux penguin"><div><p>The kernel manages processes, memory and devices.</p><p>Our driver runs inside it as a loadable module.</p><p>The root filesystem contains the shell, Python and tools.</p></div></div>
-          <aside class="notes"><p>[RENÉ] 15 seconds · 10:45–11:00 cumulative.</p><p>Give the minimum vocabulary before the first module demo. The kernel is the central component of the guest system; the root filesystem provides the programs and files around it. A loadable module is kernel code that Linux can add while running, which lets us replace the RGB driver during this talk. Keep user programs and kernel code distinct. [PASSAGE] Cyril: who prepares all these pieces for the VM?</p><p>Image: tux-flat.png, unmodified from vendor/buildroot/docs/website/images/, at the pinned Buildroot revision. The Linux mascot is Tux.</p></aside>
+          <aside class="notes"><p>[RENÉ] 15 seconds · 10:45–11:00 cumulative.</p><p>Now that our hardware works, we can build the software that controls it, from the driver in the Linux kernel to the programs in user space.</p><p>The kernel is the central component of the guest system; the root filesystem provides the programs and files around it. A loadable module is kernel code that Linux can add while running, which lets us replace the RGB driver during this talk. Keep user programs and kernel code distinct. [PASSAGE] Cyril: who prepares all these pieces for the VM?</p><p>Image: tux-flat.png, unmodified from vendor/buildroot/docs/website/images/, at the pinned Buildroot revision. The Linux mascot is Tux.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="environment" data-speaker="Cyril">
