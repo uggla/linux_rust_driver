@@ -16,7 +16,6 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parent
-SLIDES = ROOT / "slides"
 HOST = os.environ.get("HOST", "localhost")
 PORT = int(os.environ.get("PORT", "8000"))
 
@@ -32,31 +31,33 @@ def check_tools() -> None:
         raise SystemExit("reveal.js is missing; run: git submodule update --init")
 
 
-def build() -> None:
+def build(slides: Path) -> None:
     print("Building the presentation")
-    subprocess.run(["staticjinja", "build"], cwd=SLIDES, check=True)
+    subprocess.run(["staticjinja", "build"], cwd=slides, check=True)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--deck", choices=("slides", "pres_rust_drv_solo"), default="slides")
     parser.add_argument("--watch", action="store_true", help="rebuild on changes")
     parser.add_argument("--build-only", action="store_true", help="build and exit")
     args = parser.parse_args()
 
     os.chdir(ROOT)
     check_tools()
-    build()
+    slides = ROOT / args.deck
+    build(slides)
     if args.build_only:
         return 0
 
     watcher = None
     if args.watch:
-        watcher = subprocess.Popen(["staticjinja", "watch"], cwd=SLIDES)
+        watcher = subprocess.Popen(["staticjinja", "watch"], cwd=slides)
 
     try:
         handler = http.server.SimpleHTTPRequestHandler
         with ReuseTCPServer((HOST, PORT), handler) as server:
-            print(f"Serving at http://{HOST}:{PORT}/slides/")
+            print(f"Serving at http://{HOST}:{PORT}/{args.deck}/", flush=True)
             server.serve_forever()
     finally:
         if watcher is not None:
