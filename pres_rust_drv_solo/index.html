@@ -501,7 +501,7 @@ case RGB_LED_REG_APPLY:
         <section data-duration="30" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Can a file control a device?</h2>
           <img class="concept-icon" src="images/illustrations/file.svg" alt="">
-          <p class="big"><code>echo FF0000 &gt; /dev/rgb</code></p>
+          <p class="big"><code>echo "FF0000" &gt; /dev/rgb</code></p>
           <p>Our driver registers a character device.<br>Writing to <code>/dev/rgb</code> calls the driver’s write handler.</p>
           <aside class="notes"><p>30 seconds · 10:00–10:30 cumulative.</p><p>Recall the character device interface introduced earlier. After we create the device node at /dev/rgb, Linux uses it to route file operations to the driver. The next slide follows a write through Linux to our handler.</p></aside>
         </section>
@@ -613,7 +613,7 @@ Some((
 ))</code></pre>
           <p><code>FF0000</code> → <code>FF | 00 | 00</code> → RGB <code>(255, 0, 0)</code></p>
           <p class="muted"><strong>Device-specific logic, like parsing colors, can be written in safe Rust.</strong><br>Slice bounds checks prevent out-of-bounds memory access.</p>
-          <aside class="notes"><p>30 seconds · 14:00–14:30 cumulative.</p><p>When the shell writes, rgb_write calls copy_and_parse. That helper uses UserSlice to copy the bytes into kernel memory before calling the parser. The parser trims whitespace, including the newline from echo, and accepts an optional #. Each pair of hex digits gives one channel. If a pair is invalid, ? returns None, and copy_and_parse turns it into EINVAL.</p></aside>
+          <aside class="notes"><p>30 seconds · 14:00–14:30 cumulative.</p><p>When the shell writes, rgb_write calls copy_and_parse. That helper uses UserSlice to copy the bytes into kernel memory before calling the parser. The parser trims whitespace, including the newline from echo, and accepts an optional #. To demonstrate the prefix from the shell, use <code>echo "#FF00FF" &gt; /dev/rgb</code>. An unquoted # at the start of a shell word starts a comment, so the shell would discard the color and redirection. Each pair of hex digits gives one channel. If a pair is invalid, ? returns None, and copy_and_parse turns it into EINVAL.</p></aside>
         </section>
 
         <section data-duration="120" data-stage="01" data-speaker="René" class="demo" data-demo="01">
@@ -623,7 +623,7 @@ Some((
 lsmod
 major=$(awk &#x27;$2 == &quot;rgb&quot; { print $1 }&#x27; /proc/devices)
 mknod /dev/rgb c &quot;$major&quot; 0
-echo 00FF00 &gt; /dev/rgb</code></pre>
+echo "00FF00" &gt; /dev/rgb</code></pre>
             <div class="rgb-mascot-crop col-2">
               <img src="images/rgb-mascot-sheet.png" alt="The red LED mascot sitting down">
             </div>
@@ -682,7 +682,7 @@ unsafe {
           <div class="rgb-reveal">
             <pre><code class="language-shell" data-trim>rmmod rgb
 insmod /tmp/rgb-02.ko
-echo 00FF00 &gt; /dev/rgb</code></pre>
+echo "00FF00" &gt; /dev/rgb</code></pre>
             <div class="rgb-mascot-crop col-3">
               <img src="images/rgb-mascot-sheet.png" alt="The LED mascot celebrating with both arms raised">
             </div>
