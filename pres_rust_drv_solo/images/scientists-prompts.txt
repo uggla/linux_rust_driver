@@ -1,0 +1,16 @@
+Speaker portraits
+Tool: built-in image_gen (identity-preserving edits), 2026-11-30
+Original portraits retained: cyril.png and uggla.png
+
+Cyril -> cyril-scientist.png
+Use case: identity-preserve. Asset type: a speaker portrait for a Linux hardware-driver conference presentation. Edit the foreground person in the supplied photo into an eccentric mad scientist with the retro inventor look of Doc Brown in Back to the Future. Keep this person's own recognizable face, apparent age, facial proportions, smile and eyes; the reference person remains the subject. Replace the train-conductor cap and uniform with wild swept-out silver-white hair, a slightly rumpled white lab coat and playful retro laboratory accessories. Replace the train setting with an analog electronics laboratory: softly blurred oscilloscopes, wires and a small RGB LED on an electronics bench. Photographic, warm cinematic lighting with restrained teal and amber accents, playful and approachable. Vertical head-and-shoulders portrait, face large and clearly visible, enough room above the wild hair, consistent editorial portrait lighting and framing across both speakers. No extra people, no captions, no logos, no watermark.
+Preserve Cyril's distinctive dark rectangular eyeglasses and his own smile. His eyes must remain visible through his everyday eyeglasses.
+
+René -> rene-scientist.png
+Use case: identity-preserve. Asset type: a speaker portrait for a Linux hardware-driver conference presentation. Edit the foreground person in the supplied photo into an eccentric mad scientist with the retro inventor look of Doc Brown in Back to the Future. Keep this person's own recognizable face, apparent age, facial proportions, smile and eyes; the reference person remains the subject. Replace the train-conductor cap and uniform with wild swept-out silver-white hair, a slightly rumpled white lab coat and playful retro laboratory accessories. Replace the train setting with an analog electronics laboratory: softly blurred oscilloscopes, wires and a small RGB LED on an electronics bench. Photographic, warm cinematic lighting with restrained teal and amber accents, playful and approachable. Vertical head-and-shoulders portrait, face large and clearly visible, enough room above the wild hair, consistent editorial portrait lighting and framing across both speakers. No extra people, no captions, no logos, no watermark.
+Preserve René's recognizable clean-shaven face and his own smile. Keep his face without eyeglasses; optional workshop goggles may rest on top of the wild hair.
+
+
+René retouch -> rene-scientist-soot.png
+Tool: built-in image_gen. Input: rene-scientist.png.
+Edit this exact portrait of René for slide 2. Preserve his recognizable face and smile, the portrait crop, goggles, white lab coat, retro electronics lab and photographic lighting. Recolor his wild hair to clearly darker cool steel gray, mostly medium slate-gray with some silver strands, distinctly gray even under the warm lighting. Add a few small but projection-visible irregular charcoal-black soot smudges on one cheekbone and a lighter streak on the opposite temple, like residue after an electronics component smoked at the bench. Keep his natural skin tone and expression, and leave the eyes and mouth clear. No injuries or burns, no active flames, no text. Change the hair color and the soot marks only.

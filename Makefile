@@ -15,7 +15,7 @@ JOBS ?= $(shell nproc)
 
 STAGES := 01-character-device 02-mmio-fixed 03-device-tree 04-ioctl-sync 05-ioctl-async 06-hw-offloading
 
-.PHONY: all setup check-layout prepare-qemu prepare-buildroot qemu image run smoke check check-stages slides slides-serve slides-pdf slides-pdf-image clean
+.PHONY: all setup check-layout prepare-qemu prepare-buildroot qemu image run smoke check check-stages slides slides-serve slides-solo slides-solo-serve slides-pdf slides-pdf-image clean
 
 all: qemu image
 
@@ -103,6 +103,14 @@ slides:
 slides-serve:
 	mkdir -p $(BUILD)/uv-cache
 	UV_CACHE_DIR=$(BUILD)/uv-cache ./server.py --watch
+
+slides-solo:
+	mkdir -p $(BUILD)/uv-cache
+	UV_CACHE_DIR=$(BUILD)/uv-cache ./server.py --deck pres_rust_drv_solo --build-only
+
+slides-solo-serve:
+	mkdir -p $(BUILD)/uv-cache
+	UV_CACHE_DIR=$(BUILD)/uv-cache ./server.py --deck pres_rust_drv_solo --watch
 
 slides-pdf: slides
 	./build_pdf/build_pdf.sh
