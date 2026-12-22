@@ -140,7 +140,21 @@
         <section data-duration="15" data-stage="intro" data-speaker="René">
           <h1>User Space, Kernel, Hardware</h1>
           <h3>Exploring Linux Drivers with Rust</h3><img src="images/snowcamp_logo.png" alt="Snowcamp" width="170"><p>René Ribaud</p>
-          <aside class="notes"><p>15 seconds · 00:00–00:15 cumulative.</p><p>Welcome, and thanks for joining us! I’m not a Linux driver expert. I want to explore low-level programming with you and show, step by step, how code can control a piece of hardware.</p><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. Target: 40 minutes, including demos. Allow a few extra minutes if needed and take questions in the remaining time. Rehearsal required: these are targets, not measured delivery times.</p><table><tr><th>Part</th><th>Total</th><th>Demo</th></tr><tr><td>Introduction</td><td>03:40</td><td>—</td></tr><tr><td>QEMU</td><td>05:20</td><td>01:30</td></tr><tr><td>Linux &amp; Buildroot</td><td>01:00</td><td>—</td></tr><tr><td>01</td><td>07:00</td><td>02:00</td></tr><tr><td>02</td><td>05:00</td><td>01:45</td></tr><tr><td>04</td><td>05:00</td><td>01:45</td></tr><tr><td>06</td><td>10:00</td><td>03:30</td></tr><tr><td>Conclusion</td><td>03:00</td><td>—</td></tr><tr><td>Total</td><td>40:00</td><td>10:30</td></tr></table><p>PRE-FLIGHT: prepare stages 01, 02, 04 and 06 before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy the prebuilt modules to /tmp/rgb-02.ko, /tmp/rgb-04.ko and /tmp/rgb-06.ko, and both driver Python clients to /tmp. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. All builds and copies are done before the talk. Close clients before rmmod. Each demo has a target duration and fallback observations.</p></aside>
+          <aside class="notes"><p>15 seconds · 00:00–00:15 cumulative.</p><p>Welcome, and thanks for joining us! I’m not a Linux driver expert. I want to explore low-level programming with you and show, step by step, how code can control a piece of hardware.</p><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. Target: 40 minutes, including demos. Allow a few extra minutes if needed and take questions in the remaining time. Rehearsal required: these are targets, not measured delivery times.</p>
+            <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.85em; font-variant-numeric:tabular-nums;">
+              <tr style="border-bottom:1px solid #ccc;"><th style="padding:3px 4px;">Part</th><th style="padding:3px 4px; white-space:nowrap;">Length</th><th style="padding:3px 4px; white-space:nowrap;">Demo window</th><th style="padding:3px 4px; white-space:nowrap;">Finish</th></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">Introduction</td><td style="padding:3px 4px; white-space:nowrap;">03:40</td><td style="padding:3px 4px; white-space:nowrap;">—</td><td style="padding:3px 4px; white-space:nowrap;">03:40</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">QEMU</td><td style="padding:3px 4px; white-space:nowrap;">05:20</td><td style="padding:3px 4px; white-space:nowrap;">05:05–06:35</td><td style="padding:3px 4px; white-space:nowrap;">09:00</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">Linux &amp; Buildroot</td><td style="padding:3px 4px; white-space:nowrap;">01:00</td><td style="padding:3px 4px; white-space:nowrap;">—</td><td style="padding:3px 4px; white-space:nowrap;">10:00</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">01 · Char device</td><td style="padding:3px 4px; white-space:nowrap;">07:00</td><td style="padding:3px 4px; white-space:nowrap;">14:30–16:30</td><td style="padding:3px 4px; white-space:nowrap;">17:00</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">02 · MMIO</td><td style="padding:3px 4px; white-space:nowrap;">05:00</td><td style="padding:3px 4px; white-space:nowrap;">20:15–22:00</td><td style="padding:3px 4px; white-space:nowrap;">22:00</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">04 · Sync ioctl</td><td style="padding:3px 4px; white-space:nowrap;">05:00</td><td style="padding:3px 4px; white-space:nowrap;">25:15–27:00</td><td style="padding:3px 4px; white-space:nowrap;">27:00</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">06 · Offloading &amp; IRQ</td><td style="padding:3px 4px; white-space:nowrap;">10:00</td><td style="padding:3px 4px; white-space:nowrap;">33:30–37:00</td><td style="padding:3px 4px; white-space:nowrap;">37:00</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">Conclusion</td><td style="padding:3px 4px; white-space:nowrap;">03:00</td><td style="padding:3px 4px; white-space:nowrap;">—</td><td style="padding:3px 4px; white-space:nowrap;">40:00</td></tr>
+              <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;"><strong>Total</strong></td><td style="padding:3px 4px; white-space:nowrap;"><strong>40:00</strong></td><td style="padding:3px 4px; white-space:nowrap;">10:30 total</td><td style="padding:3px 4px; white-space:nowrap;"><strong>40:00</strong></td></tr>
+            </table>
+            <p>Demo windows and finish times are cumulative from the start of the talk.</p>
+            <p>PRE-FLIGHT: prepare stages 01, 02, 04 and 06 before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy the prebuilt modules to /tmp/rgb-02.ko, /tmp/rgb-04.ko and /tmp/rgb-06.ko, and both driver Python clients to /tmp. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. All builds and copies are done before the talk. Close clients before rmmod. Each demo has a target duration and fallback observations.</p></aside>
         </section>
 
         <section data-duration="10" data-stage="intro" data-speaker="René" data-background="images/snowcamp_sponsors.png" data-background-size="cover">
@@ -335,93 +349,17 @@
         </section>
 
         <section data-duration="10" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Registers are the device vocabulary</h2>
-          <pre><code class="language-c" data-trim>enum {
-    RGB_LED_REG_RED   = 0x00,
-    RGB_LED_REG_GREEN = 0x04,
-    RGB_LED_REG_BLUE  = 0x08,
-    RGB_LED_REG_APPLY = 0x0c,
-};</code></pre><p class="muted">Base: 0x090d0000 · aligned 32-bit accesses</p>
-          <aside class="notes"><p>10 seconds · 04:20–04:30 cumulative.</p><p>Define register and offset concretely: address = base + offset. Channels use values 0–255, but accesses are 32-bit. Keep STATUS and fade registers for stage 06.</p></aside>
-        </section>
-
-        <section data-duration="90" data-stage="hardware" data-speaker="René" class="demo" data-demo="hardware">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · Talk directly to registers</h2>
-          <div class="rgb-reveal">
-            <pre><code class="language-shell" data-trim>devmem 0x090d0000 32 0xff
-devmem 0x090d0004 32 0x00
-devmem 0x090d0008 32 0x00
-devmem 0x090d000c 32 0x01</code></pre>
-            <div class="rgb-mascot-crop row-2">
-              <img src="images/rgb-mascot-sheet.png" alt="The red LED mascot with sparks">
+          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>How to make our device?</h2>
+          <div class="illustrated-columns" style="grid-template-columns:320px 1fr; gap:32px;">
+            <img src="images/rgb-code-device.png" alt="Illustrative C source code transforms into circuit traces connected to an RGB LED" style="width:100%; margin:0;">
+            <div style="font-size:0.9em;">
+              <p>A small C module inside QEMU defines the registers and maintains the device state in a <code>struct</code>.</p>
+              <p>Our <code>SysBusDevice</code> in QEMU is directly connected to the system bus (MMIO).<br>Linux sees it as a <strong>platform device</strong>.</p>
+              <p>In the QEMU source tree: <code>hw/misc/rgb-led.c</code><br><span class="muted">Our repository: <code>device/qemu/rgb-led.c</code> · <strong>416 lines</strong></span></p>
+              <p>Generic MMIO starting point:<br><a href="https://gitlab.com/qemu-project/qemu/-/blob/8f1d3b586f1265023f75ea9c227c35d463321aef/hw/misc/unimp.c"><code>hw/misc/unimp.c</code></a> <span class="muted">· 98 lines</span></p>
             </div>
           </div>
-          <p>Observe: the circle turns red.</p>
-          <aside class="notes"><p>90 seconds · 04:30–06:00 cumulative.</p><p>PREP: boot the prebuilt stage-01 VM before the talk; keep rgb unloaded. Host: uv run tools/rgb_viewer.py. QEMU must have been launched with make run RGB_DRIVER_STAGE=01-character-device so the Unix color socket is configured. Commands shown are GUEST commands. Optional monitor inspection: Ctrl-a c, xp /4wx 0x090d0000, Ctrl-a c. Do not spend time on the monitor if behind. EXPECT: rgb-led: apply RGB(255, 0, 0). FALLBACK: state the expected red circle using this slide; do not pretend a failed demo succeeded. Aim for 90s. Now that we have seen the LED respond, take a look at how the device is implemented in C.</p></aside>
-        </section>
-
-        <section data-duration="30" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p>
-          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
-          <h2>Inside the RGB device</h2>
-          <table>
-            <thead><tr><th>Function</th><th>Role</th></tr></thead>
-            <tbody>
-              <tr><td><code>rgb_led_init</code></td><td>Sets up the register window in QEMU.</td></tr>
-              <tr><td><code>rgb_led_read</code></td><td>Returns a value for the requested register.</td></tr>
-              <tr><td><code>rgb_led_write</code></td><td>Handles a write based on the register offset.</td></tr>
-              <tr><td><code>rgb_led_apply</code></td><td>Applies the RGB values when we write <code>1</code> to <code>APPLY</code>.</td></tr>
-              <tr><td><code>rgb_led_publish</code></td><td>Sends the color to the demo viewer.</td></tr>
-            </tbody>
-          </table>
-          <p class="takeaway">Since the device runs in QEMU, we can add host-side features. For the demo, we write the color to a Unix socket.</p>
-          <aside class="notes"><p>30 seconds · 06:00–06:30 cumulative.</p><p>Use this as a map of the C code. The board maps the window at the chosen address. QEMU calls the read or write handler with an offset within that window. For a color change, trace rgb_led_write to rgb_led_apply and then rgb_led_publish. We have already seen the offsets in action. Next, look at the state and the write callback. The fade timer and IRQ are covered in stage 06.</p></aside>
-        </section>
-
-        <section data-duration="40" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>The device keeps its state in a struct</h2>
-          <pre><code class="language-c" data-trim>struct RGBLedState {
-    SysBusDevice parent_obj;
-    MemoryRegion mmio;
-    // Color being prepared by register writes
-    uint8_t red, green, blue;
-    // Color currently shown by the LED
-    uint8_t applied_red, applied_green, applied_blue;
-};</code></pre><p><code>APPLY</code> copies the prepared color into the displayed color.</p>
-          <aside class="notes"><p>40 seconds · 06:30–07:10 cumulative.</p><p>Excerpt from device/qemu/rgb-led.c. The register enum shown before the demo defines bus offsets; this struct is QEMU internal state, not a packed register layout. MemoryRegion connects accesses to the read/write callbacks. APPLY is a command and has no stored field; reading it returns zero. Stage-06 state and host observation fields are omitted. Next, show how a bus write changes this state.</p></aside>
-        </section>
-
-        <section data-duration="45" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>A register write becomes a callback</h2>
-          <p class="muted"><code>rgb_led_init</code> connects MMIO writes to <code>rgb_led_write</code>.</p>
-          <pre><code class="language-c" data-trim>switch (offset) {
-case RGB_LED_REG_RED:
-    s-&gt;red = value &amp; 0xff;
-    break;
-case RGB_LED_REG_APPLY:
-    if (value == 1) {
-        rgb_led_apply(s);
-    }
-    break;
-}</code></pre><p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p>
-          <aside class="notes"><p>45 seconds · 07:10–07:55 cumulative.</p><p>QEMU dispatches bus writes by offset. The state is a C structure. Show RED and APPLY. GREEN and BLUE follow the same pattern.</p></aside>
-        </section>
-
-        <section data-duration="30" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p>
-          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
-          <h2><code>rgb_led_apply</code> commits the color</h2>
-          <pre><code class="language-c" data-trim>static void rgb_led_apply(RGBLedState *s)
-{
-    s-&gt;applied_red = s-&gt;red;
-    s-&gt;applied_green = s-&gt;green;
-    s-&gt;applied_blue = s-&gt;blue;
-    rgb_led_publish(s);
-    printf("rgb-led: apply RGB(%u, %u, %u)\n",
-           s-&gt;red, s-&gt;green, s-&gt;blue);
-}</code></pre>
-          <p>Copy the three prepared values, then send the new color to the demo viewer.</p>
-          <aside class="notes"><p>30 seconds · 07:55–08:25 cumulative.</p><p>Writing 1 to APPLY calls this function. The three applied fields hold the displayed color. The last two calls publish it via the Unix socket and print it in the QEMU console.</p></aside>
+          <aside class="notes"><p>10 seconds · 04:20–04:30 cumulative.</p><p>The RGB device is implemented as a C module integrated into QEMU, in device/qemu/rgb-led.c (416 lines, including comments and blank lines). It defines register offsets and keeps the device state in RGBLedState. The QEMU type inherits from SysBusDevice and is mapped directly on the ARM system bus. MMIO stands for Memory-Mapped Input/Output: the device registers are assigned physical addresses, and CPU reads and writes to those addresses are routed to the device by the system bus. QEMU describes it in the Device Tree, so Linux discovers a platform device. Later driver stages use that description to discover the resources. The generic starting point in QEMU is hw/misc/unimp.c (98 lines): a dummy SysBusDevice that accepts and logs MMIO reads and writes. It shows the basic device type, callbacks and memory region setup. Our preparation script copies rgb-led.c into QEMU’s hw/misc/ directory. Register the source in hw/misc/meson.build and hw/misc/Kconfig, select it in hw/arm/Kconfig and connect it to the board in hw/arm/virt.c. Our integration patch handles these changes. The illustration shows pseudocode that becomes a simulated circuit, conveying how registers and internal state form the device model. The next slides show the running board and how to access its registers directly.</p></aside>
         </section>
 
         <section class="vm-launch" data-duration="35" data-stage="hardware" data-speaker="René">
@@ -448,7 +386,86 @@ case RGB_LED_REG_APPLY:
           </div>
           <p class="boot-image-note">A compatible ARM64 distro works here; Buildroot prepares our own image.</p>
           <p class="source-credit">Demo shortcut: <code>make run RGB_DRIVER_STAGE=01-character-device</code></p>
-          <aside class="notes"><p>35 seconds · 08:25–09:00 cumulative.</p><p>HOST command, from the repository root, shown to explain the VM setup; the guest is already booted before the talk. This is the launch configuration from Makefile run, with relative paths and an IMAGES variable for readability. The target additionally creates .build/tmp and sets TMPDIR. Focus on -machine virt, -kernel and the root disk; the remaining flags provide the serial console, SSH forwarding and the LED observation socket. rgb-led is instantiated by our patched virt board: no separate -device rgb-led flag is needed. The Make shortcut prepares dependencies, so do not invoke a rebuild live. The command configures a Cortex-A57 and one GiB of RAM. The supplied board.png is a conceptual view of an ARM system bus, the RGB controller and its LED outputs. The PWM circuit illustrates a physical implementation; our QEMU model updates channel values directly. STATUS is used for the stage-06 operation and is explained later. The device IRQ is connected to GIC SPI 10 by integrations/qemu/0001-hw-arm-wire-the-RGB-LED-device-into-virt.patch. The IRQ is used only by stage 06; postpone those details. Keep the same VM through all driver stages.</p><p>The Raspberry Pi photo gives a physical example of an ARM board. Our guest runs on QEMU’s <code>virt</code> machine. Photo by Laserlicht, <a href="https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4_Model_B_-_Top.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Uses the Commons thumbnail of the version cropped by Koavf.</p><p>Now that the hardware works, move on to the Linux system that runs our driver.</p></aside>
+          <aside class="notes"><p>35 seconds · 04:30–05:05 cumulative.</p><p>HOST command, from the repository root, shown to explain the VM setup; the guest is already booted before the talk. This is the launch configuration from Makefile run, with relative paths and an IMAGES variable for readability. The target additionally creates .build/tmp and sets TMPDIR. Focus on -machine virt, -kernel and the root disk; the remaining flags provide the serial console, SSH forwarding and the LED observation socket. rgb-led is instantiated by our patched virt board: no separate -device rgb-led flag is needed. The Make shortcut prepares dependencies, so do not invoke a rebuild live. The command configures a Cortex-A57 and one GiB of RAM. The supplied board.png is a conceptual view of an ARM system bus, the RGB controller and its LED outputs. The PWM circuit illustrates a physical implementation; our QEMU model updates channel values directly. STATUS is used for the stage-06 operation and is explained later. The device IRQ is connected to GIC SPI 10 by integrations/qemu/0001-hw-arm-wire-the-RGB-LED-device-into-virt.patch. The IRQ is used only by stage 06; postpone those details. Keep the same VM through all driver stages.</p><p>The Raspberry Pi photo gives a physical example of an ARM board. Our guest runs on QEMU’s <code>virt</code> machine. Photo by Laserlicht, <a href="https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4_Model_B_-_Top.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Uses the Commons thumbnail of the version cropped by Koavf.</p><p>With our virtual board booted, write to the registers directly and observe the LED.</p></aside>
+        </section>
+
+        <section data-duration="90" data-stage="hardware" data-speaker="René" class="demo" data-demo="hardware">
+          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · Talk directly to registers</h2>
+          <div class="rgb-reveal">
+            <pre><code class="language-shell" data-trim>devmem 0x090d0000 32 0xff
+devmem 0x090d0004 32 0x00
+devmem 0x090d0008 32 0x00
+devmem 0x090d000c 32 0x01</code></pre>
+            <div class="rgb-mascot-crop row-2">
+              <img src="images/rgb-mascot-sheet.png" alt="The red LED mascot with sparks">
+            </div>
+          </div>
+          <p>Observe: the circle turns red.</p>
+          <aside class="notes"><p>90 seconds · 05:05–06:35 cumulative.</p><p>PREP: boot the prebuilt stage-01 VM before the talk; keep rgb unloaded. Host: uv run tools/rgb_viewer.py. QEMU must have been launched with make run RGB_DRIVER_STAGE=01-character-device so the Unix color socket is configured. Commands shown are GUEST commands. The register address is the base plus its offset; the channels accept values 0–255 and the registers use 32-bit accesses. Optional monitor inspection: Ctrl-a c, xp /4wx 0x090d0000, Ctrl-a c. Do not spend time on the monitor if behind. EXPECT: rgb-led: apply RGB(255, 0, 0). FALLBACK: state the expected red circle using this slide; do not pretend a failed demo succeeded. Aim for 90s. Now that we have seen the LED respond, take a look at how the device is implemented in C.</p></aside>
+        </section>
+
+        <section data-duration="30" data-stage="hardware" data-speaker="René">
+          <p class="eyebrow">Our virtual hardware</p>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
+          <h2>Inside the RGB device</h2>
+          <table>
+            <thead><tr><th>Function</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td><code>rgb_led_init</code></td><td>Sets up the register window in QEMU.</td></tr>
+              <tr><td><code>rgb_led_read</code></td><td>Returns a value for the requested register.</td></tr>
+              <tr><td><code>rgb_led_write</code></td><td>Handles a write based on the register offset.</td></tr>
+              <tr><td><code>rgb_led_apply</code></td><td>Applies the RGB values when we write <code>1</code> to <code>APPLY</code>.</td></tr>
+              <tr><td><code>rgb_led_publish</code></td><td>Sends the color to the demo viewer.</td></tr>
+            </tbody>
+          </table>
+          <p class="takeaway">Since the device runs in QEMU, we can add host-side features. For the demo, we write the color to a Unix socket.</p>
+          <aside class="notes"><p>30 seconds · 06:35–07:05 cumulative.</p><p>Use this as a map of the C code. The board maps the window at the chosen address. QEMU calls the read or write handler with an offset within that window. For a color change, trace rgb_led_write to rgb_led_apply and then rgb_led_publish. We have already seen the offsets in action. Next, look at the state and the write callback. The fade timer and IRQ are covered in stage 06.</p></aside>
+        </section>
+
+        <section data-duration="40" data-stage="hardware" data-speaker="René">
+          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>The device keeps its state in a struct</h2>
+          <pre><code class="language-c" data-trim>struct RGBLedState {
+    SysBusDevice parent_obj;
+    MemoryRegion mmio;
+    // Color being prepared by register writes
+    uint8_t red, green, blue;
+    // Color currently shown by the LED
+    uint8_t applied_red, applied_green, applied_blue;
+};</code></pre><p><code>APPLY</code> copies the prepared color into the displayed color.</p>
+          <aside class="notes"><p>40 seconds · 07:05–07:45 cumulative.</p><p>Excerpt from device/qemu/rgb-led.c. Register offsets identify the bus addresses within the device window. This struct holds QEMU’s internal device state. MemoryRegion connects accesses to the read/write callbacks. APPLY is a command and has no stored field; reading it returns zero. Stage-06 state and host observation fields are omitted. Next, show how a bus write changes this state.</p></aside>
+        </section>
+
+        <section data-duration="45" data-stage="hardware" data-speaker="René">
+          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>A register write becomes a callback</h2>
+          <p class="muted"><code>rgb_led_init</code> connects MMIO writes to <code>rgb_led_write</code>.</p>
+          <pre><code class="language-c" data-trim>switch (offset) {
+case RGB_LED_REG_RED:
+    s-&gt;red = value &amp; 0xff;
+    break;
+case RGB_LED_REG_APPLY:
+    if (value == 1) {
+        rgb_led_apply(s);
+    }
+    break;
+}</code></pre><p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p>
+          <aside class="notes"><p>45 seconds · 07:45–08:30 cumulative.</p><p>QEMU dispatches bus writes by offset. The state is a C structure. Show RED and APPLY. GREEN and BLUE follow the same pattern.</p></aside>
+        </section>
+
+        <section data-duration="30" data-stage="hardware" data-speaker="René">
+          <p class="eyebrow">Our virtual hardware</p>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
+          <h2><code>rgb_led_apply</code> commits the color</h2>
+          <pre><code class="language-c" data-trim>static void rgb_led_apply(RGBLedState *s)
+{
+    s-&gt;applied_red = s-&gt;red;
+    s-&gt;applied_green = s-&gt;green;
+    s-&gt;applied_blue = s-&gt;blue;
+    rgb_led_publish(s);
+    printf("rgb-led: apply RGB(%u, %u, %u)\n",
+           s-&gt;red, s-&gt;green, s-&gt;blue);
+}</code></pre>
+          <p>Copy the three prepared values, then send the new color to the demo viewer.</p>
+          <aside class="notes"><p>30 seconds · 08:30–09:00 cumulative.</p><p>Writing 1 to APPLY calls this function. The three applied fields hold the displayed color. The last two calls publish it via the Unix socket and print it in the QEMU console.</p></aside>
         </section>
 
         <section data-duration="15" data-stage="environment" data-speaker="René">
