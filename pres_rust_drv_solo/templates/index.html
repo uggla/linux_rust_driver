@@ -111,6 +111,11 @@
       .compact-flow { margin:15px 0 25px; }
       .compact-flow .concept-icon { height:64px; width:80px; }
 
+      .register-map .flow { margin:18px 0; }
+      .register-map h2 { margin-bottom:18px; }
+      .register-map pre { font-size:18px; line-height:1.25; margin:12px auto; }
+      .register-map pre code { padding:12px 16px; }
+
       .vm-launch h2 { margin-bottom:16px; }
       .vm-launch pre { font-size:16px; line-height:1.2; margin:8px auto; }
       .vm-launch pre code { padding:8px 12px; }
@@ -338,14 +343,24 @@
           <aside class="notes"><p>20 seconds · 03:50–04:10 cumulative.</p><p>We chose to let the driver prepare all three color channels before updating the LED with a single write to APPLY. Ask what might happen if APPLY is written before all three channels.</p></aside>
         </section>
 
-        <section data-duration="10" data-stage="hardware" data-speaker="René">
+        <section class="register-map" data-duration="10" data-stage="hardware" data-speaker="René">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Choose a base address for our device</h2>
           <div class="flow"><div class="card hardware">ARM virt board</div><span class="arrow">→</span><div class="card hardware"><code>0x090d0000</code><br>Base address</div><span class="arrow">→</span><div class="card hardware">RGB registers</div></div>
           <p>We assign the device a free range in the board’s address map.</p>
+          <pre><code class="language-c" data-trim>// hw/arm/virt.c (base_memmap[])
+[VIRT_RGB_LED] = { 0x090d0000, 0x00000100 },
+
+// hw/misc/rgb-led.c
+enum {
+    RGB_LED_REG_RED    = 0x00,
+    RGB_LED_REG_GREEN  = 0x04,
+    RGB_LED_REG_BLUE   = 0x08,
+    RGB_LED_REG_APPLY  = 0x0c,
+};</code></pre>
           <aside class="notes">
             <p>10 seconds · 04:10–04:20 cumulative.</p>
             <p>We picked 0x090d0000 as the start of a free 256-byte range on the system bus. To find a free range, check the board’s memory map in its documentation. For our virtual board, check <code>base_memmap[]</code> in QEMU’s <code>hw/arm/virt.c</code>. Check both the start and size of each existing region to avoid overlaps.</p>
-            <p>Next, relate the base address to the register offsets.</p>
+            <p>Each register is at the base address plus its offset in the enum. For example, APPLY is at 0x090d000c. The remaining registers for the hardware fade are covered in stage 06.</p>
           </aside>
         </section>
 
