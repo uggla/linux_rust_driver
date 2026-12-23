@@ -860,7 +860,7 @@ if (elapsed == s-&gt;duration_ms) {
             <li><strong>When the fade ends.</strong> The device raises an interrupt. Linux wakes a kernel thread to run the driver’s function.</li>
             <li><strong>In the IRQ thread.</strong> The driver records that the fade is complete and wakes Python if it is waiting.</li>
           </ol>
-          <aside class="notes"><p>[RENÉ] 30 seconds · 34:00–34:30 cumulative.</p><p>Quand le driver s’installe, il dit à Linux « appelle-moi quand ce périphérique signale une interruption ». Pendant le fade, le périphérique travaille tout seul et Python peut dormir dans <code>WAIT</code>. Quand l’interruption arrive, Linux fait tourner le code du driver dans un thread du noyau.</p></aside>
+          <aside class="notes"><p>[RENÉ] 30 seconds · 34:00–34:30 cumulative.</p><p>When the driver registers, it tells Linux which function to call when the device raises an interrupt. During the fade, the device works independently and Python can sleep in <code>WAIT</code>. When the interrupt arrives, Linux runs the driver code in a kernel thread.</p></aside>
         </section>
 
         <section data-duration="60" data-stage="06" data-speaker="René">
@@ -916,7 +916,7 @@ grep rgb /proc/interrupts</code></pre>
 
         <section data-duration="30" data-stage="end" data-speaker="René">
           <p class="eyebrow">What to take home</p><h2>Try it, then ask us anything.</h2>
-          <p class="link"><a href="https://github.com/uggla/linux_rust_driver">https://github.com/uggla/linux_rust_driver</a></p><p class="link">Look at <code>docs/utilisation.md</code></p>
+          <p class="link"><a href="https://github.com/uggla/linux_rust_driver">https://github.com/uggla/linux_rust_driver</a></p><p class="link">Look at <code>docs/usage.md</code></p>
           <div class="closing-links">
             <figure><img class="closing-thanks" src="images/thanks.gif" alt="Thank you"><figcaption class="muted">Cyril Marin · René Ribaud</figcaption></figure>
             <figure><img class="presentation-qr" src="images/qr_presentation.png" alt="Presentation QR code"><figcaption class="muted">Presentation</figcaption></figure>

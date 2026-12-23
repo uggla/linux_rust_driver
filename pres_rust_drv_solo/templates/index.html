@@ -73,11 +73,12 @@
       .reveal .book-columns .source-credit { margin:8px 0 0; font-size:.6em; }
       .source-credit { font-size:.45em; line-height:1.4; }
       .reveal .floppy-ejection { display:block; width:360px; height:auto; margin:15px auto; }
-      .closing-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin-top:32px; text-align:center; }
-      .reveal .closing-links figure { margin:0; }
-      .reveal .closing-links img { display:block; width:170px; height:170px; margin:0 auto 14px; object-fit:contain; }
+      .closing-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin-top:32px; text-align:center; align-items:end; }
+      .reveal .closing-links figure { display:grid; grid-template-rows:200px auto; justify-items:center; gap:14px; margin:0; }
+      .reveal .closing-links img { display:block; width:200px; height:200px; max-width:none; max-height:none; margin:0; object-fit:contain; }
       .reveal .closing-links .closing-thanks { object-fit:cover; }
-      .reveal .closing-links .presentation-qr { image-rendering:pixelated; }
+      .reveal .closing-links .presentation-qr, .reveal .closing-links .feedback-qr { image-rendering:pixelated; }
+      .reveal .closing-links figcaption { margin:0; line-height:1.2; }
 
       .reveal .concept-icon { display:block; width:110px; height:92px; margin:0 auto 12px; object-fit:contain; }
       .flow .card { min-width:0; }
@@ -538,7 +539,7 @@ case RGB_LED_REG_APPLY:
         </section>
 
         <section data-duration="60" data-stage="01" data-speaker="René">
-          <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Register the device and its callbacks</h2>
+          <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Register the device and its callbacks</h2>
           <pre class="registration-code"><code class="language-rust" data-trim>// Tell Linux which functions handle open and write.
 raw_fops.open = Some(rgb_open);
 raw_fops.write = Some(rgb_write);
@@ -564,7 +565,7 @@ let add_result =
 
         <section data-duration="25" data-stage="01" data-speaker="René">
           <p class="eyebrow">Stage 01 · Character device</p>
-          <div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div>
+          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div>
           <h2><code>rgb_write</code> handles the write</h2>
           <pre><code class="language-rust" data-trim>match copy_and_parse(user_buffer, count) {
     Ok((red, green, blue)) =&gt; {
@@ -837,11 +838,11 @@ grep rgb /proc/interrupts</code></pre>
 
         <section data-duration="60" data-stage="end" data-speaker="René">
           <p class="eyebrow">What to take home</p><h2>Try it, then ask me anything.</h2>
-          <p class="link"><a href="https://github.com/uggla/linux_rust_driver">https://github.com/uggla/linux_rust_driver</a></p><p class="link">Look at <code>docs/utilisation.md</code></p>
+          <p class="link"><a href="https://github.com/uggla/linux_rust_driver">https://github.com/uggla/linux_rust_driver</a></p><p class="link">Look at <code>docs/usage.md</code></p>
           <div class="closing-links">
             <figure><img class="closing-thanks" src="images/thanks.gif" alt="Thank you"><figcaption class="muted">René Ribaud</figcaption></figure>
             <figure><img class="presentation-qr" src="images/qr_presentation.png" alt="Presentation QR code"><figcaption class="muted">Presentation</figcaption></figure>
-            <figure><img src="images/qr_feedback.png" alt="Feedback QR code"><figcaption class="muted">Feedback</figcaption></figure>
+            <figure><img class="feedback-qr" src="images/qr_feedback.png" alt="Feedback QR code"><figcaption class="muted">Feedback</figcaption></figure>
           </div>
           <aside class="notes"><p>60 seconds · 39:00–40:00 cumulative.</p><p>Point out the repository link, the guide and the two QR codes for the presentation and feedback. Thank the audience. This ends the planned 40 minutes. Allow a small overrun for the live demos if needed, and take questions in the remaining time.</p></aside>
         </section>

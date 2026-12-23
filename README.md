@@ -1,150 +1,156 @@
-# Drivers Linux en Rust : espace utilisateur, noyau et matériel
+# Linux Drivers in Rust: User Space, Kernel, and Hardware
 
-Ce projet accompagne une présentation sur le développement de pilotes Linux
-en Rust. Un périphérique RGB émulé dans QEMU sert de fil conducteur pour
-explorer les échanges entre une application, le noyau Linux et le matériel.
+This project accompanies a presentation on Linux driver development in Rust.
+An RGB device emulated in QEMU serves as a running example to explore how an
+application, the Linux kernel, and the hardware communicate with each other.
 
-Le pilote se construit progressivement : périphérique caractère, accès aux
-registres MMIO, découverte par Device Tree, commandes ioctl et travail différé.
-La dernière étape confie un fondu au périphérique virtuel, qui signale sa fin
-par une IRQ et permet au pilote de réveiller l'application en attente.
+The driver is built step by step: a character device, MMIO register access,
+Device Tree discovery, ioctl commands, and deferred work. The final stage
+hands a fade operation to the virtual device, which signals completion with
+an IRQ and allows the driver to wake up the waiting application.
 
-Buildroot fournit le système Linux invité et les outils de compilation.
-Les versions de QEMU et Buildroot sont épinglées dans des sous-modules ; les
-sources du périphérique, les pilotes Rust et les patches d'intégration sont
-conservés dans ce dépôt pour rendre les démonstrations reproductibles.
+Buildroot provides the guest Linux system and the build tools. The QEMU and
+Buildroot versions are pinned as submodules. The device source, Rust drivers,
+and integration patches are kept in this repository to make the demonstrations
+reproducible.
 
-## Versions et environnement testé
+## Versions and tested environment
 
-Le projet a été testé sur **Fedora 44**, avec **GCC 16.2.1** sur l'hôte
-(`20260819`, paquet Red Hat `16.2.1-2`). Ce compilateur construit notamment
-QEMU et les outils hôtes. Buildroot fournit séparément le compilateur croisé
-ARM64 **GCC 15.2.0** pour le système invité ; le pilote utilise Rust.
+The project was tested on **Fedora 44**, using **GCC 16.2.1** on the host
+(`20260819`, Red Hat package `16.2.1-2`). This compiler builds QEMU and the
+host tools. Buildroot separately provides the ARM64 cross-compiler
+**GCC 15.2.0** for the guest system. The driver uses Rust.
 
-| Composant | Version utilisée | Référence |
+| Component | Version used | Reference |
 | --- | --- | --- |
-| QEMU | `11.0.50` (développement, `v11.0.0-2352-g8f1d3b586f`) | Sous-module `vendor/qemu/`, commit `8f1d3b586f1265023f75ea9c227c35d463321aef` |
-| Buildroot | `2026.05-334-g6b1f6f7a48` | Sous-module `vendor/buildroot/`, commit `6b1f6f7a480765b3d6ca07691095035a8b899eaf` |
-| Noyau Linux | `6.18.7` | Téléchargé par Buildroot, version fixée dans `buildroot-external/configs/rgb_defconfig` |
-| Reveal.js | `5.2.1-20-gbecc9bd1` | Sous-module `reveal.js/`, commit `becc9bd19e418b75027b541c41952105a1425c96` |
+| QEMU | `11.0.50` (development, `v11.0.0-2352-g8f1d3b586f`) | `vendor/qemu/` submodule, commit `8f1d3b586f1265023f75ea9c227c35d463321aef` |
+| Buildroot | `2026.05-334-g6b1f6f7a48` | `vendor/buildroot/` submodule, commit `6b1f6f7a480765b3d6ca07691095035a8b899eaf` |
+| Linux kernel | `6.18.7` | Downloaded by Buildroot, version pinned in `buildroot-external/configs/rgb_defconfig` |
+| Reveal.js | `5.2.1-20-gbecc9bd1` | `reveal.js/` submodule, commit `becc9bd19e418b75027b541c41952105a1425c96` |
 
-Les compilateurs utilisés se répartissent ainsi :
+The compilers are used as follows:
 
-| Compilateur | Fourni par | Utilisation |
+| Compiler | Provided by | Purpose |
 | --- | --- | --- |
-| GCC 16.2.1 | Fedora 44 | QEMU et outils exécutés sur l'hôte |
-| GCC 15.2.0 | Buildroot | C du noyau Linux et des programmes ARM64 invités |
-| Rust 1.96.0 | Buildroot | Code Rust, dont le pilote |
+| GCC 16.2.1 | Fedora 44 | QEMU and tools running on the host |
+| GCC 15.2.0 | Buildroot | C code in the Linux kernel and ARM64 guest programs |
+| Rust 1.96.0 | Buildroot | Rust code, including the driver |
 
-Les outils fournis par Buildroot se trouvent dans
-`.build/buildroot-output/<stage>/host/bin/`. Buildroot compile GCC, LLVM et
-Clang depuis leurs sources ; Rust est installé depuis une distribution
-binaire précompilée. Bindgen, également construit par Buildroot, utilise
-`libclang` pour générer les bindings C nécessaires au code Rust du noyau.
+The tools provided by Buildroot are located in
+`.build/buildroot-output/<stage>/host/bin/`. Buildroot builds GCC, LLVM, and
+Clang from source, while Rust is installed from a prebuilt binary
+distribution. Bindgen, also built by Buildroot, uses `libclang` to generate the
+C bindings needed by the kernel's Rust code.
 
-Le noyau Linux n'est pas un sous-module du dépôt. Les références QEMU,
-Buildroot et Reveal.js correspondent aux commits épinglés, pas nécessairement
-à des versions publiées sans modifications ultérieures.
+The Linux kernel is downloaded by Buildroot. The QEMU, Buildroot, and
+Reveal.js references identify the pinned commits, which may include changes
+beyond their respective releases.
 
-## Sous-modules
+## Submodules
 
-Le dépôt référence trois projets externes comme sous-modules Git. Chaque
-référence désigne un commit précis pour retrouver les mêmes sources lors
-d'une nouvelle construction.
+The repository references three external projects as Git submodules. Each
+reference identifies a specific commit so the same source can be retrieved
+for a new build.
 
 ### QEMU — `vendor/qemu/`
 
-[QEMU](https://gitlab.com/qemu-project/qemu) émule la machine ARM64 qui exécute
-Linux et le matériel auquel le pilote accède. Le projet lui ajoute un
-périphérique RGB : registres MMIO, timer de fondu et ligne IRQ reliée au
-contrôleur d'interruptions. La machine émulée décrit aussi ce périphérique
-dans le Device Tree transmis à Linux.
+[QEMU](https://gitlab.com/qemu-project/qemu) emulates the ARM64 machine running
+Linux and the hardware accessed by the driver. This project adds an RGB
+device with MMIO registers, a fade timer, and an IRQ line connected to the
+interrupt controller. The emulated machine also describes this device in the
+Device Tree passed to Linux.
 
-La construction utilise un clone sous `.build/src/qemu/`. Les scripts y
-appliquent les patches de `integrations/qemu/` et y copient le périphérique
-de `device/qemu/`, en conservant le sous-module d'origine intact.
+The build uses a clone under `.build/src/qemu/`. The scripts apply the
+patches from `integrations/qemu/` and copy in the device from `device/qemu/`,
+keeping the original submodule intact.
 
 ### Buildroot — `vendor/buildroot/`
 
-[Buildroot](https://github.com/buildroot/buildroot) construit les outils de
-compilation et le système Linux invité : noyau avec support Rust, module du
-pilote et système de fichiers contenant les outils de démonstration,
-notamment Python et le serveur SSH Dropbear.
+[Buildroot](https://github.com/buildroot/buildroot) builds the toolchain and
+the guest Linux system: a Rust-enabled kernel, the driver module, and a root
+filesystem containing the demonstration tools, including Python and the
+Dropbear SSH server.
 
-Son clone de construction se trouve sous `.build/src/buildroot/`. Le
-répertoire `buildroot-external/` fournit les configurations, les patches Linux
-et le mécanisme qui injecte la version sélectionnée du pilote. Chaque étape
-possède sa sortie sous `.build/buildroot-output/`.
+Its build clone is located under `.build/src/buildroot/`. The
+`buildroot-external/` directory provides the configurations, Linux patches,
+and the mechanism for injecting the selected driver version. Each stage has
+its own output directory under `.build/buildroot-output/`.
 
 ### Reveal.js — `reveal.js/`
 
-[Reveal.js](https://github.com/hakimel/reveal.js) fournit le moteur de la
-présentation HTML : navigation entre diapositives, thèmes, notes du
-présentateur et coloration du code. La présentation dans `slides/` charge
-directement ses styles, scripts et plugins depuis ce sous-module.
+[Reveal.js](https://github.com/hakimel/reveal.js) powers the HTML presentations,
+including slide navigation, themes, speaker notes, and syntax highlighting.
+The presentations load their styles, scripts, and plugins directly from this
+submodule.
 
-Les trois sous-modules s'initialisent depuis la racine du dépôt avec
-`git submodule update --init`. Les modifications propres au projet restent
-dans les sources, templates et patches du dépôt principal.
+Initialize all three submodules from the repository root with
+`git submodule update --init`. Project-specific changes are kept in the
+source files, templates, and patches of the main repository.
 
-## Construire la présentation
+## Build the presentation
 
-Toutes les commandes suivantes s'exécutent depuis la **racine du dépôt**.
-La présentation est en anglais, avec des notes de démonstration, et utilise
-Reveal.js. Installer `uv`, puis initialiser les sous-modules :
+Run all of the following commands from the **repository root**. The
+presentation is in English, includes demonstration notes, and uses Reveal.js.
+Install `uv`, then initialize the submodules:
 
 ```sh
 git submodule update --init
 make slides
 ```
 
-`make slides` génère `slides/index.html` à partir de
-`slides/templates/index.html`. Pour servir la présentation et la reconstruire
-à chaque modification :
+`make slides` generates `slides/index.html` from
+`slides/templates/index.html`. To serve the presentation and rebuild it
+whenever the source changes, run:
 
 ```sh
 make slides-serve
 ```
 
-Ouvrir ensuite [http://localhost:8000/slides/](http://localhost:8000/slides/).
+Then open [http://localhost:8000/slides/](http://localhost:8000/slides/).
 
-Pour exporter en PDF, installer également Podman et `curl`. Garder le serveur
-actif et lancer dans un second terminal :
+The solo version is located in `pres_rust_drv_solo/`. Use `make slides-solo`
+to build it or `make slides-solo-serve` to serve it at
+[http://localhost:8000/pres_rust_drv_solo/](http://localhost:8000/pres_rust_drv_solo/).
+
+To export the original presentation as a PDF, also install Podman and `curl`.
+Keep its server running and execute the following commands in a second
+terminal:
 
 ```sh
 make slides-pdf-image
 make slides-pdf
 ```
 
-La première commande construit l'image de conteneur utilisée pour l'export ;
-la seconde produit `slides/linux_rust_drivers.pdf`.
+The first command builds the container image used for the export. The second
+produces `slides/linux_rust_drivers.pdf`.
 
-## Organisation du dépôt
+## Repository layout
 
-| Répertoire | Contenu et rôle |
+| Directory | Contents and purpose |
 | --- | --- |
-| `docs/` | Guide de construction, validation et démonstration des six étapes du pilote. |
-| `slides/` | Template HTML de la présentation, HTML généré, styles, images et exports. Modifier la présentation dans `slides/templates/index.html`. |
-| `reveal.js/` | Sous-module du moteur de présentation et de ses plugins. |
-| `build_pdf/` | Conteneur et scripts d'export de la présentation en PDF. |
-| `device/` | Sources du périphérique RGB virtuel QEMU : registres, timer de fondu et IRQ. |
-| `driver/` | Versions pédagogiques autonomes du pilote dans `stages/` et clients Python des commandes ioctl. |
-| `buildroot-external/` | Configuration Buildroot et noyau, patches Linux et injection du pilote sélectionné dans la construction. |
-| `integrations/` | Patches d'intégration du périphérique dans QEMU et du support Linux/Rust dans Buildroot. |
-| `scripts/` | Vérification de la structure et préparation des clones de construction QEMU et Buildroot. |
-| `tools/` | Visualiseur Pygame de la LED, lancé avec `uv`, via socket Unix ou relais TCP. |
-| `tests/` | Tests du périphérique QEMU et vérifications des pilotes dans la VM. |
-| `vendor/` | Sous-modules QEMU et Buildroot épinglés à des versions précises. |
-| `.build/` | Répertoire généré : clones de construction, téléchargements, caches, outils, modules et images de VM. |
+| `docs/` | Guide to building, validating, and demonstrating the six driver stages. |
+| `slides/` | Original presentation template, generated HTML, styles, images, and exports. Edit `slides/templates/index.html`. |
+| `pres_rust_drv_solo/` | Solo presentation template, generated HTML, styles, and images. Edit `pres_rust_drv_solo/templates/index.html`. |
+| `reveal.js/` | Submodule containing the presentation engine and its plugins. |
+| `build_pdf/` | Container and scripts used to export the presentation as a PDF. |
+| `device/` | QEMU virtual RGB device source: registers, fade timer, and IRQ. |
+| `driver/` | Standalone educational driver versions in `stages/` and Python clients for ioctl commands. |
+| `buildroot-external/` | Buildroot and kernel configurations, Linux patches, and injection of the selected driver into the build. |
+| `integrations/` | Patches integrating the device into QEMU and Linux/Rust support into Buildroot. |
+| `scripts/` | Repository layout checks and preparation of the QEMU and Buildroot build clones. |
+| `tools/` | Pygame LED viewer, launched with `uv`, using a Unix socket or TCP relay. |
+| `tests/` | QEMU device tests and driver tests inside the VM. |
+| `vendor/` | QEMU and Buildroot submodules pinned to specific versions. |
+| `.build/` | Generated directory containing build clones, downloads, caches, tools, modules, and VM images. |
 
-Les scripts appliquent les patches dans les clones sous `.build/src/`, sans
-modifier les sous-modules d'origine. À la racine, le `Makefile` expose les
-commandes communes et `server.py` construit et sert les slides.
+The scripts apply patches in the clones under `.build/src/`, keeping the
+original submodules intact. At the repository root, the `Makefile` exposes the
+common commands, and `server.py` builds and serves the slides.
 
-## Construction, validation et démonstration
+## Build, validate, and demonstrate
 
-Consulter le répertoire [docs/](docs/) :
+See the [docs/](docs/) directory:
 
-- [Guide d'utilisation](docs/utilisation.md) : préparer l'environnement,
-  construire et valider le projet, puis dérouler la démonstration progressive
-  dans une même VM et comprendre l’apport de chaque étape du pilote.
+- [Usage guide](docs/usage.md) — prepare the environment, build and validate
+  the project, then follow the step-by-step demonstration in a single VM to
+  understand what each driver stage adds.
