@@ -124,6 +124,26 @@ make slides-pdf
 The first command builds the container image used for the export. The second
 produces `slides/linux_rust_drivers.pdf`.
 
+### Read solo speaker notes on a phone
+
+Connect the phone and PC to the same trusted local network. Replace
+`192.168.1.42` with the PC's local IP address when starting the server.
+
+```sh
+HOST=192.168.1.42 make slides-solo-serve
+```
+
+If the PC uses the Fedora `FedoraWorkstation` firewalld zone, this command
+allows TCP port 8000 for 10 minutes.
+
+```sh
+sudo firewall-cmd --zone=FedoraWorkstation --add-port=8000/tcp --timeout=10m
+```
+
+On the phone, open the [solo presentation with speaker notes](http://192.168.1.42:8000/pres_rust_drv_solo/?showNotes=true&scrollActivationWidth=false),
+using the same PC address. The phone navigates the slides independently of
+the projection.
+
 ## Repository layout
 
 | Directory | Contents and purpose |
