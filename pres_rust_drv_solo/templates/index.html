@@ -625,7 +625,7 @@ let add_result =
             <strong>Rust → C:</strong> The bindings call Linux’s C API. We must follow the kernel’s rules for pointers and lifetimes.<br>
             <strong>C → Rust:</strong> Linux calls <code>rgb_open</code> and <code>rgb_write</code>. They can use Rust ownership and safe abstractions such as <code>UserSlice</code> for copying input.
           </p>
-          <aside class="notes"><p>60 seconds · 12:05–13:05 cumulative.</p><p>Explain the three steps, not every C type. module! connects loading the module to RgbModule::init. The operations table assigns open/write callbacks; KBox gives it a stable allocated address. alloc_chrdev_region allocates the major/minor range, cdev_init associates the table, cdev_add makes that range callable. The actual source allocates cdev, wraps C calls in unsafe with safety comments, checks all return values and unwinds failures. These are separated source excerpts, not a standalone safe function. mknod remains a separate step to create the user-visible path.</p><p>Follow the bytes into the write callback.</p></aside>
+          <aside class="notes"><p>60 seconds · 12:05–13:05 cumulative.</p><p>Point to <code>bindings::</code> and <code>unsafe</code>. We use Rust bindings to call the Linux kernel’s C API. That crossing is FFI (Foreign Function Interface). The Rust compiler relies on us to uphold the C API’s requirements, such as valid pointers and a callback table that stays alive. We reserve the device number, attach the callbacks, then register the character device.</p><p>Follow the bytes into the write callback.</p></aside>
         </section>
 
         <section data-duration="25" data-stage="01" data-speaker="René">
@@ -642,7 +642,7 @@ let add_result =
 }</code></pre>
           <p class="snippet">Simplified callback body · invalid format logging omitted</p>
           <p>Linux gets the number of bytes accepted or a negative error code.</p>
-          <aside class="notes"><p>25 seconds · 13:05–13:30 cumulative.</p><p>The shell opens /dev/rgb first, then Linux calls rgb_write with the user's buffer pointer and its length. At stage 01, a successful write logs the color and returns count. Next, show how copy_and_parse copies the input before parsing.</p></aside>
+          <aside class="notes"><p>25 seconds · 13:05–13:30 cumulative.</p><p>Point out Rust’s pattern matching. Think of <code>match</code> as a switch that can also take a value apart. <code>Ok((red, green, blue))</code> gives us the three channels right in the success branch. The <code>Err(error)</code> branch turns the error into a Linux errno. Rust checks that we cover both cases.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="01" data-speaker="René">
@@ -660,7 +660,7 @@ reader.read_slice(&amp;mut buffer[..count])?;
 
 parse_color(&amp;buffer[..count]).ok_or(EINVAL)</code></pre>
           <p><code>UserSlice</code> wraps the unsafe memory access in a safe Rust API.<br>The copy returns an error if the user address is inaccessible.</p>
-          <aside class="notes"><p>30 seconds · 13:30–14:00 cumulative.</p><p>The helper accepts at most 16 bytes. UserSlice reads from the application's memory into a kernel buffer through Linux's user access helpers. The question mark propagates a copy error. The parser sees only the copied bytes.</p></aside>
+          <aside class="notes"><p>30 seconds · 13:30–14:00 cumulative.</p><p><code>UserSlice::new</code> wraps the user-space address and length in a safe Rust API. We call <code>read_slice</code> to copy into a bounded kernel buffer. The API handles the low-level access through Linux’s user-copy helpers and returns an error if the copy fails, which <code>?</code> propagates. The parser receives a normal Rust slice.</p></aside>
         </section>
 
         <section data-duration="30" data-stage="01" data-speaker="René">
@@ -679,7 +679,7 @@ Some((
 ))</code></pre>
           <p><code>FF0000</code> → <code>FF | 00 | 00</code> → RGB <code>(255, 0, 0)</code></p>
           <p class="muted"><strong>Device-specific logic, like parsing colors, can be written in safe Rust.</strong><br>Slice bounds checks prevent out-of-bounds memory access.</p>
-          <aside class="notes"><p>30 seconds · 14:00–14:30 cumulative.</p><p>When the shell writes, rgb_write calls copy_and_parse. That helper uses UserSlice to copy the bytes into kernel memory before calling the parser. The parser trims whitespace, including the newline from echo, and accepts an optional #. To demonstrate the prefix from the shell, use <code>echo "#FF00FF" &gt; /dev/rgb</code>. An unquoted # at the start of a shell word starts a comment, so the shell would discard the color and redirection. Each pair of hex digits gives one channel. If a pair is invalid, ? returns None, and copy_and_parse turns it into EINVAL.</p></aside>
+          <aside class="notes"><p>30 seconds · 14:00–14:30 cumulative.</p><p>Here the device logic is entirely in safe Rust. We trim the input, strip an optional <code>#</code> and parse two hex digits per channel. Slice bounds checks prevent out-of-bounds memory access. The example is simple, and the same guarantees prevent a whole class of memory errors as driver logic grows. An invalid hex pair propagates <code>None</code>, which the caller turns into <code>EINVAL</code>.</p><p>Optional shell example: <code>echo "#FF00FF" &gt; /dev/rgb</code>. Quote the color because an unquoted <code>#</code> at the start of a shell word starts a comment.</p></aside>
         </section>
 
         <section data-duration="120" data-stage="01" data-speaker="René" class="demo" data-demo="01">
