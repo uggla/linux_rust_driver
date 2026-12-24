@@ -717,19 +717,22 @@ echo "00FF00" &gt; /dev/rgb</code></pre>
 
         <section data-duration="75" data-stage="02" data-speaker="René">
           <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Reserve, then map</h2>
-          <pre><code class="language-rust" data-trim>const RGB_MMIO_BASE: usize = 0x090d0000;
+          <pre style="font-size:18px; line-height:1.25;"><code class="language-rust" data-trim>const RGB_MMIO_BASE: usize = 0x090d0000;
 const RGB_MMIO_SIZE: usize = 0x100; // 256-byte device window
 
 // Claim the physical range for this driver.
-let resource = bindings::request_mem_region(
-    RGB_MMIO_BASE as _, RGB_MMIO_SIZE as _,
-    c_str!(&quot;rgb&quot;).as_char_ptr());
+let resource = unsafe {
+    bindings::request_mem_region(RGB_MMIO_BASE as _,
+        RGB_MMIO_SIZE as _, c_str!(&quot;rgb&quot;).as_char_ptr())
+};
 
 // Map that range and get its kernel virtual base address.
-let base = bindings::ioremap(RGB_MMIO_BASE as _, RGB_MMIO_SIZE);</code></pre>
-          <p class="snippet">Example using the device’s exact MMIO range</p>
-          <p class="muted"><code>base</code> holds the kernel virtual address returned by <code>ioremap</code>.<br>Linux maps whole pages internally (4 KiB in this VM).</p>
-          <aside class="notes"><p>75 seconds · 17:45–19:00 cumulative.</p><p>Stage 02 reserves exactly the 256-byte range exposed by the RGB device. request_mem_region tracks the requested byte range, and ioremap rounds the mapping up to a 4 KiB page in this VM. Drop unmaps the virtual address and releases the originally requested range.</p></aside>
+let base = unsafe {
+    bindings::ioremap(RGB_MMIO_BASE as _, RGB_MMIO_SIZE)
+};</code></pre>
+          <p class="snippet">Excerpt from stage 02 · error handling omitted</p>
+          <p class="muted"><code>base</code> holds the kernel virtual address returned by <code>ioremap</code>.<br>The reservation is 256 bytes. <code>ioremap()</code> maps one 4 KiB page in this VM.</p>
+          <aside class="notes"><p>75 seconds · 17:45–19:00 cumulative.</p><p>Both calls use Linux’s C API through Rust bindings, so each call is wrapped in unsafe. Stage 02 reserves exactly the 256-byte range exposed by the RGB device. request_mem_region tracks the requested byte range, and ioremap rounds the mapping up to a 4 KiB page in this VM. Drop unmaps the virtual address and releases the originally requested range.</p></aside>
         </section>
 
         <section data-duration="75" data-stage="02" data-speaker="René">
