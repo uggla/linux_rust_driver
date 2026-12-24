@@ -21,7 +21,7 @@ use kernel::{
 const MAX_INPUT_SIZE: usize = 16;
 
 const RGB_MMIO_BASE: usize = 0x090d0000;
-const RGB_MMIO_SIZE: usize = 0x1000;
+const RGB_MMIO_SIZE: usize = 0x100;
 
 const RGB_REG_RED: usize = 0x00;
 const RGB_REG_GREEN: usize = 0x04;
