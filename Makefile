@@ -11,6 +11,7 @@ RGB_DRIVER_STAGE ?= 06-hw-offloading
 BUILDROOT_OUTPUT := $(BUILD)/buildroot-output/$(RGB_DRIVER_STAGE)
 DRIVER_SOURCE := $(ROOT)/driver/stages/$(RGB_DRIVER_STAGE)/rgb.rs
 LINUX_SOURCE := $(BUILDROOT_OUTPUT)/build/linux-6.18.7
+DRIVER_MODULE := $(LINUX_SOURCE)/samples/rust/rgb.ko
 JOBS ?= $(shell nproc)
 
 STAGES := 01-character-device 02-mmio-fixed 03-device-tree 04-ioctl-sync 05-ioctl-async 06-hw-offloading
@@ -54,14 +55,20 @@ image: prepare-buildroot
 	mkdir -p $(BUILDROOT_OUTPUT) $(BUILD)/ccache
 	CCACHE_DIR=$(BUILD)/ccache $(MAKE) -C $(BUILDROOT_SRC) O=$(BUILDROOT_OUTPUT) \
 		BR2_EXTERNAL=$(BUILDROOT_EXTERNAL) RGB_DRIVER_STAGE=$(RGB_DRIVER_STAGE) rgb_defconfig
-	@if test -d "$(LINUX_SOURCE)" && ! cmp -s "$(DRIVER_SOURCE)" "$(LINUX_SOURCE)/samples/rust/rgb.rs"; then \
-		echo "Updating Linux with driver stage $(RGB_DRIVER_STAGE)"; \
+	@if test -d "$(LINUX_SOURCE)" && { \
+		! cmp -s "$(DRIVER_SOURCE)" "$(LINUX_SOURCE)/samples/rust/rgb.rs" || test ! -s "$(DRIVER_MODULE)"; \
+	}; then \
+		echo "Rebuilding Linux with driver stage $(RGB_DRIVER_STAGE)"; \
 		install -m 0644 "$(DRIVER_SOURCE)" "$(LINUX_SOURCE)/samples/rust/rgb.rs"; \
 		CCACHE_DIR=$(BUILD)/ccache $(MAKE) -C $(BUILDROOT_SRC) O=$(BUILDROOT_OUTPUT) \
 			BR2_EXTERNAL=$(BUILDROOT_EXTERNAL) RGB_DRIVER_STAGE=$(RGB_DRIVER_STAGE) linux-rebuild; \
 	fi
 	CCACHE_DIR=$(BUILD)/ccache $(MAKE) -C $(BUILDROOT_SRC) O=$(BUILDROOT_OUTPUT) \
 		BR2_EXTERNAL=$(BUILDROOT_EXTERNAL) RGB_DRIVER_STAGE=$(RGB_DRIVER_STAGE) -j$(JOBS)
+	@test -s "$(DRIVER_MODULE)" || { \
+		echo "Missing RGB driver module: $(DRIVER_MODULE)" >&2; \
+		exit 1; \
+	}
 
 run: qemu image
 	mkdir -p $(BUILD)/tmp
