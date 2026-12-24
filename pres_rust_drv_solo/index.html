@@ -725,7 +725,7 @@ let resource = bindings::request_mem_region(
 let base = bindings::ioremap(RGB_MMIO_BASE as _, RGB_MMIO_SIZE);</code></pre>
           <p class="snippet">Example using the device’s exact MMIO range</p>
           <p class="muted"><code>base</code> holds the kernel virtual address returned by <code>ioremap</code>.<br>Linux maps whole pages internally (4 KiB in this VM).</p>
-          <aside class="notes"><p>75 seconds · 17:45–19:00 cumulative.</p><p>This example reserves exactly the 256-byte range exposed by the RGB device. request_mem_region tracks the requested byte range, and ioremap rounds the mapping up to a 4 KiB page in this VM. The current stage 02 module requests 0x1000 bytes for both operations. Linux only requires the page alignment internally for the mapping. Drop unmaps the virtual address and releases the originally requested range.</p></aside>
+          <aside class="notes"><p>75 seconds · 17:45–19:00 cumulative.</p><p>Stage 02 reserves exactly the 256-byte range exposed by the RGB device. request_mem_region tracks the requested byte range, and ioremap rounds the mapping up to a 4 KiB page in this VM. Drop unmaps the virtual address and releases the originally requested range.</p></aside>
         </section>
 
         <section data-duration="75" data-stage="02" data-speaker="René">
