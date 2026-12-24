@@ -177,7 +177,7 @@
               <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;"><strong>Total</strong></td><td style="padding:3px 4px; white-space:nowrap;"><strong>40:00</strong></td><td style="padding:3px 4px; white-space:nowrap;">10:30 total</td><td style="padding:3px 4px; white-space:nowrap;"><strong>40:00</strong></td></tr>
             </table>
             <p>Demo windows and finish times are cumulative from the start of the talk.</p>
-            <p>PRE-FLIGHT: prepare stages 01, 02, 04 and 06 before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy the prebuilt modules to /tmp/rgb-02.ko, /tmp/rgb-04.ko and /tmp/rgb-06.ko, and both driver Python clients to /tmp. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. All builds and copies are done before the talk. Close clients before rmmod. Each demo has a target duration and fallback observations.</p></aside>
+            <p>PRE-FLIGHT: prepare stages 01, 02, 04 and 06 before the talk. Boot make run RGB_DRIVER_STAGE=01-character-device. Host: uv run tools/rgb_viewer.py. Open a second guest terminal via ssh -p 2222 root@localhost (set password beforehand). Do not load rgb or create its node until stage 01. Copy the prebuilt modules to /root/rgb-02.ko, /root/rgb-04.ko and /root/rgb-06.ko, and both driver Python clients to /root. Files in /root survive a guest reboot on the same disk image. Source pattern: .build/buildroot-output/STAGE/build/linux-6.18.7/samples/rust/rgb.ko. Use scp -O -P 2222 for Dropbear. Keep this VM for every stage. All builds and copies are done before the talk. Close clients before rmmod. Each demo has a target duration and fallback observations.</p></aside>
         </section>
 
         <section data-duration="10" data-stage="intro" data-speaker="René" data-background="images/snowcamp_sponsors.png" data-background-size="cover">
@@ -754,14 +754,14 @@ unsafe {
           <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The write reaches hardware</h2>
           <div class="rgb-reveal">
             <pre><code class="language-shell" data-trim>rmmod rgb
-insmod /tmp/rgb-02.ko
+insmod /root/rgb-02.ko
 echo "00FF00" &gt; /dev/rgb</code></pre>
             <div class="rgb-mascot-crop col-3">
               <img src="images/rgb-mascot-sheet.png" alt="The LED mascot celebrating with both arms raised">
             </div>
           </div>
           <p>Observe: Linux and QEMU agree. The LED turns green.</p>
-          <aside class="notes"><p>105 seconds · 20:15–22:00 cumulative.</p><p>PREP HOST: stages 01, 02, 04 and 06 prepared before the talk, with the replacement modules in /tmp/rgb-02.ko, /tmp/rgb-04.ko and /tmp/rgb-06.ko. Example copy: scp -O -P 2222 .build/buildroot-output/02-mmio-fixed/build/linux-6.18.7/samples/rust/rgb.ko root@localhost:/tmp/rgb-02.ko. GUEST: lsmod after rmmod/insmod when useful; check major remains the same and recreate node only if it changed. EXPECT Linux wrote MMIO color and QEMU apply RGB(0,255,0). FALLBACK: explain those two expected observations. Aim for 105s. The later versions discover the device resources through Device Tree; the repository contains that additional step. Now introduce device-specific commands.</p></aside>
+          <aside class="notes"><p>105 seconds · 20:15–22:00 cumulative.</p><p>PREP HOST: stages 01, 02, 04 and 06 prepared before the talk, with the replacement modules in /root/rgb-02.ko, /root/rgb-04.ko and /root/rgb-06.ko. Example copy: scp -O -P 2222 .build/buildroot-output/02-mmio-fixed/build/linux-6.18.7/samples/rust/rgb.ko root@localhost:/root/rgb-02.ko. GUEST: lsmod after rmmod/insmod when useful; check major remains the same and recreate node only if it changed. EXPECT Linux wrote MMIO color and QEMU apply RGB(0,255,0). FALLBACK: explain those two expected observations. Aim for 105s. The later versions discover the device resources through Device Tree; the repository contains that additional step. Now introduce device-specific commands.</p></aside>
         </section>
 
         <section data-duration="45" data-stage="04" data-speaker="René">
@@ -797,14 +797,14 @@ match cmd {
           <p class="eyebrow">Stage 04 · Synchronous ioctl</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The application waits</h2>
           <div class="rgb-reveal">
             <pre><code class="language-shell" data-trim>rmmod rgb
-insmod /tmp/rgb-04.ko
-time python3 /tmp/rgb_ioctl_cycle.py /dev/rgb</code></pre>
+insmod /root/rgb-04.ko
+time python3 /root/rgb_ioctl_cycle.py /dev/rgb</code></pre>
             <div class="rgb-mascot-crop col-2 row-2">
               <img src="images/rgb-mascot-sheet.png" alt="The LED mascot">
             </div>
           </div>
           <p>Observe: R → G → B, then Python returns (~3 s).</p>
-          <aside class="notes"><p>105 seconds · 25:15–27:00 cumulative.</p><p>PREP: copy driver/rgb_ioctl_cycle.py to /tmp before the talk. Ask for a prediction, run, interpret the time output. FALLBACK: explain the expected three-second return shown here. Aim for 105s. A kernel workqueue can run the cycle asynchronously (stage 05 in the repository). Next, give the operation to the hardware itself.</p></aside>
+          <aside class="notes"><p>105 seconds · 25:15–27:00 cumulative.</p><p>PREP: copy driver/rgb_ioctl_cycle.py to /root before the talk. Ask for a prediction, run, interpret the time output. FALLBACK: explain the expected three-second return shown here. Aim for 105s. A kernel workqueue can run the cycle asynchronously (stage 05 in the repository). Next, give the operation to the hardware itself.</p></aside>
         </section>
 
         <section data-duration="60" data-stage="06" data-speaker="René">
@@ -875,16 +875,18 @@ self.done.notify_all();</code></pre><p class="snippet">Essential excerpt · surr
           <div class="rgb-reveal">
             <div class="demo-commands">
               <pre><code class="language-shell" data-trim>rmmod rgb
-insmod /tmp/rgb-06.ko
-python3 /tmp/rgb_ioctl_fade.py --duration-ms 10000</code></pre>
-              <pre><code class="language-shell" data-trim># Second guest terminal; use the PID printed by Python
-grep &#x27;^State:&#x27; /proc/123/status
+insmod /root/rgb-06.ko
+python3 /root/rgb_ioctl_fade.py --duration-ms 10000</code></pre>
+              <pre style="font-size:15px;"><code class="language-shell" data-trim># Second guest terminal: Python state during the fade
+grep &#x27;^State:&#x27; &quot;/proc/$(ps | awk &#x27;/[r]gb_ioctl_fade/ {print $1; exit}&#x27;)/status&quot;
+# IRQ thread state
+grep &#x27;^State:&#x27; &quot;/proc/$(ps | awk &#x27;/[i]rq\/[0-9]+-rgb/ {print $1; exit}&#x27;)/status&quot;
 grep rgb /proc/interrupts</code></pre>
             </div>
             <img class="rgb-mascot" src="images/rgb-mascot-autonomous.png" alt="The LED mascot turns its own dimmer knob and gives a thumbs-up">
           </div>
           <p>Observe: red → black, IRQ count +1, WAIT returns.</p>
-          <aside class="notes"><p>210 seconds · 33:30–37:00 cumulative.</p><p>PREP: /tmp/rgb_ioctl_fade.py copied; visualizer already running on host; second SSH guest terminal open. Keep the SAME stage-01 VM and load stage 06, do not reboot. Record grep rgb /proc/interrupts BEFORE starting; note PID printed, inspect S during the 10-second fade, compare counter AFTER. Point at QEMU fade complete, raising IRQ; Rust completion IRQ received, acknowledging; Python WAIT returned. Default is 3 seconds; 10 seconds leaves time for inspection. No compilation live. FALLBACK: describe the expected three observations from this slide. Aim for 210s, then move on to the conclusion. Share what surprised me about the tools.</p></aside>
+          <aside class="notes"><p>210 seconds · 33:30–37:00 cumulative.</p><p>PREP: /root/rgb_ioctl_fade.py copied; visualizer already running on host; second SSH guest terminal open. Keep the SAME stage-01 VM and load stage 06, do not reboot. Record grep rgb /proc/interrupts BEFORE starting; use the second terminal to show both the Python client and the RGB IRQ thread in state S during the 10-second fade. Python sleeps in WAIT and the IRQ thread sleeps until the device raises the interrupt. The IRQ thread runs briefly to acknowledge completion and wake Python, then sleeps again. Compare the IRQ count AFTER. Point at QEMU fade complete, raising IRQ; Rust completion IRQ received, acknowledging; Python WAIT returned. Default is 3 seconds; 10 seconds leaves time for inspection. No compilation live. FALLBACK: describe the expected three observations from this slide. Aim for 210s, then move on to the conclusion. Share what surprised me about the tools.</p></aside>
         </section>
 
         <section data-duration="75" data-stage="end" data-speaker="René">
