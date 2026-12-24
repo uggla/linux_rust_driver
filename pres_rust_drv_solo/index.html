@@ -111,6 +111,19 @@
       .compact-flow { margin:15px 0 25px; }
       .compact-flow .concept-icon { height:64px; width:80px; }
 
+      .device-overview { display:grid; grid-template-columns:184px minmax(0,1fr) 294px; gap:8px 16px; align-items:center; text-align:left; }
+      .reveal .device-overview p { margin:0; font-size:.65em; }
+      .reveal .device-overview pre { margin:0; font-size:16px; line-height:1.25; }
+      .reveal .device-overview pre code { padding:9px 10px; }
+      .device-state { grid-column:3; grid-row:1 / 4; align-self:start; }
+      .reveal .device-state p { margin-bottom:8px; }
+      .reveal .device-state pre { font-size:15px; }
+      .device-host-note { grid-column:3; grid-row:4; align-self:start; margin-top:24px; padding-left:9px; border-left:2px solid var(--hardware); }
+      .reveal .device-host-note p { font-size:.6em; }
+      .device-apply-code { position:relative; }
+      .device-apply-code::after { content:""; position:absolute; top:39px; left:calc(10px + 20ch); right:-13px; border-top:2px solid var(--hardware); }
+      .device-apply-code::before { content:""; position:absolute; top:35px; right:-13px; width:8px; height:8px; border:solid var(--hardware); border-width:2px 2px 0 0; transform:rotate(45deg); }
+
       .register-map .flow { margin:18px 0; }
       .register-map h2 { margin-bottom:18px; }
       .register-map pre { font-size:18px; line-height:1.25; margin:12px auto; }
@@ -146,7 +159,7 @@
         <section data-duration="15" data-stage="intro" data-speaker="René">
           <h1>User Space, Kernel, Hardware</h1>
           <h3>Exploring Linux Drivers with Rust</h3><img src="images/snowcamp_logo.png" alt="Snowcamp" width="170"><p>René Ribaud</p>
-          <aside class="notes"><p>15 seconds · 00:00–00:15 cumulative.</p><p>Welcome, and thanks for joining us! I’m not a Linux driver expert. I want to explore low-level programming with you and show, step by step, how code can control a piece of hardware.</p><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. Target: 40 minutes, including demos. Allow a few extra minutes if needed and take questions in the remaining time. Rehearsal required: these are targets, not measured delivery times.</p>
+          <aside class="notes"><p>15 seconds · 00:00–00:15 cumulative.</p><p>Welcome, and thanks for joining us! I’m not a Linux driver expert. I want to explore low-level programming with you and show, step by step, how code can control a piece of hardware.</p><h3>Run of show — presenter notes only</h3><p>Audience: knows what Rust is, concepts not assumed; light Linux knowledge. English slides. Target: 40 minutes, including demos and the optional QEMU detail slides. Skipping those details saves 1 minute 55 seconds. Allow a few extra minutes if needed and take questions in the remaining time. Rehearsal required: these are targets, not measured delivery times.</p>
             <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.85em; font-variant-numeric:tabular-nums;">
               <tr style="border-bottom:1px solid #ccc;"><th style="padding:3px 4px;">Part</th><th style="padding:3px 4px; white-space:nowrap;">Length</th><th style="padding:3px 4px; white-space:nowrap;">Demo window</th><th style="padding:3px 4px; white-space:nowrap;">Finish</th></tr>
               <tr style="border-bottom:1px solid #ccc;"><td style="padding:3px 4px;">Introduction</td><td style="padding:3px 4px; white-space:nowrap;">03:40</td><td style="padding:3px 4px; white-space:nowrap;">—</td><td style="padding:3px 4px; white-space:nowrap;">03:40</td></tr>
@@ -420,27 +433,51 @@ devmem 0x090d000c 32 0x01</code></pre>
           <aside class="notes"><p>90 seconds · 05:05–06:35 cumulative.</p><p>PREP: boot the prebuilt stage-01 VM before the talk; keep rgb unloaded. Host: uv run tools/rgb_viewer.py. QEMU must have been launched with make run RGB_DRIVER_STAGE=01-character-device so the Unix color socket is configured. Commands shown are GUEST commands. The register address is the base plus its offset; the channels accept values 0–255 and the registers use 32-bit accesses. Optional monitor inspection: Ctrl-a c, xp /4wx 0x090d0000, Ctrl-a c. Do not spend time on the monitor if behind. EXPECT: rgb-led: apply RGB(255, 0, 0). FALLBACK: state the expected red circle using this slide; do not pretend a failed demo succeeded. Aim for 90s. Now that we have seen the LED respond, take a look at how the device is implemented in C.</p></aside>
         </section>
 
-        <section data-duration="30" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p>
-          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
-          <h2>Inside the RGB device</h2>
-          <table>
-            <thead><tr><th>Function</th><th>Role</th></tr></thead>
-            <tbody>
-              <tr><td><code>rgb_led_init</code></td><td>Sets up the register window in QEMU.</td></tr>
-              <tr><td><code>rgb_led_read</code></td><td>Returns a value for the requested register.</td></tr>
-              <tr><td><code>rgb_led_write</code></td><td>Handles a write based on the register offset.</td></tr>
-              <tr><td><code>rgb_led_apply</code></td><td>Applies the RGB values when we write <code>1</code> to <code>APPLY</code>.</td></tr>
-              <tr><td><code>rgb_led_publish</code></td><td>Sends the color to the demo viewer.</td></tr>
-            </tbody>
-          </table>
-          <p class="takeaway">Since the device runs in QEMU, we can add host-side features. For the demo, we write the color to a Unix socket.</p>
-          <aside class="notes"><p>30 seconds · 06:35–07:05 cumulative.</p><p>Use this as a map of the C code. The board maps the window at the chosen address. QEMU calls the read or write handler with an offset within that window. For a color change, trace rgb_led_write to rgb_led_apply and then rgb_led_publish. We have already seen the offsets in action. Next, look at the state and the write callback. The fade timer and IRQ are covered in stage 06.</p></aside>
-        </section>
+        <section>
+          <section data-duration="30" data-stage="hardware" data-speaker="René">
+            <p class="eyebrow">Our virtual hardware</p>
+            <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
+            <h2>Inside the RGB device</h2>
+            <div class="device-overview">
+              <p><strong>Initialize</strong><br><code>rgb_led_init()</code></p>
+              <pre><code class="language-c" data-trim>memory_region_init_io(&amp;s-&gt;mmio, obj,
+    &amp;rgb_led_ops, s, TYPE_RGB_LED,
+    RGB_LED_MMIO_SIZE);</code></pre>
+              <p><strong>Set callbacks</strong><br><code>rgb_led_ops</code></p>
+              <pre><code class="language-c" data-trim>.read  = rgb_led_read,
+.write = rgb_led_write,</code></pre>
+              <p><strong>Handle a write</strong><br><code>rgb_led_write()</code></p>
+              <pre><code class="language-c" data-trim>case RGB_LED_REG_APPLY:
+    if (value == 1) { rgb_led_apply(s); }
+    break;</code></pre>
+              <p><strong>Apply the color</strong><br><code>rgb_led_apply()</code></p>
+              <pre class="device-apply-code"><code class="language-c" data-trim>s-&gt;applied_red = s-&gt;red;  // Also G and B.
+rgb_led_publish(s);
+printf("rgb-led: apply RGB(%u, %u, %u)\n",
+       s-&gt;red, s-&gt;green, s-&gt;blue);</code></pre>
+              <div class="device-state">
+                <p><strong>Device state</strong></p>
+                <pre><code class="language-c" data-trim>struct RGBLedState {
+    // Prepared color
+    uint8_t red, green, blue;
 
-        <section data-duration="40" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>The device keeps its state in a struct</h2>
-          <pre><code class="language-c" data-trim>struct RGBLedState {
+    // Displayed color
+    uint8_t applied_red,
+            applied_green,
+            applied_blue;
+};</code></pre>
+              </div>
+              <div class="device-host-note">
+                <p>The QEMU model can use host features, such as a Unix socket to send the color.</p>
+              </div>
+            </div>
+            <p class="muted">Writing to <code>APPLY</code> updates the viewer and logs the color in the QEMU console.</p>
+            <aside class="notes"><p>30 seconds · 06:35–07:05 cumulative.</p><p>Trace the demo in one pass. RGBLedState stores the prepared and applied RGB values. Initialization sets up the MMIO region and its callbacks. When the CPU writes to APPLY, QEMU invokes rgb_led_write, which applies the color and logs it in the QEMU console. The device model runs in the QEMU process on the host, where it can use host-side features. Here, rgb_led_publish(s) sends the color to our viewer over a Unix socket. These are abbreviated excerpts from device/qemu/rgb-led.c. The callbacks follow the register offsets we saw before the demo. This is the same setup, callback and action pattern we will see in the Rust driver.</p><p>Press right to continue to Linux. Press down for optional details on the state, the write callback and the apply function. Skipping those three slides saves 1 minute 55 seconds on the planned timings.</p></aside>
+          </section>
+
+          <section data-duration="40" data-stage="hardware" data-speaker="René">
+            <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>The device keeps its state in a struct</h2>
+            <pre><code class="language-c" data-trim>struct RGBLedState {
     SysBusDevice parent_obj;
     MemoryRegion mmio;
     // Color being prepared by register writes
@@ -448,13 +485,13 @@ devmem 0x090d000c 32 0x01</code></pre>
     // Color currently shown by the LED
     uint8_t applied_red, applied_green, applied_blue;
 };</code></pre><p><code>APPLY</code> copies the prepared color into the displayed color.</p>
-          <aside class="notes"><p>40 seconds · 07:05–07:45 cumulative.</p><p>Excerpt from device/qemu/rgb-led.c. Register offsets identify the bus addresses within the device window. This struct holds QEMU’s internal device state. MemoryRegion connects accesses to the read/write callbacks. APPLY is a command and has no stored field; reading it returns zero. Stage-06 state and host observation fields are omitted. Next, show how a bus write changes this state.</p></aside>
-        </section>
+            <aside class="notes"><p>40 seconds · 07:05–07:45 cumulative.</p><p>Excerpt from device/qemu/rgb-led.c. Register offsets identify the bus addresses within the device window. This struct holds QEMU’s internal device state. MemoryRegion connects accesses to the read/write callbacks. APPLY is a command and has no stored field; reading it returns zero. Stage-06 state and host observation fields are omitted. Next, show how a bus write changes this state.</p></aside>
+          </section>
 
-        <section data-duration="45" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>A register write becomes a callback</h2>
-          <p class="muted"><code>rgb_led_init</code> connects MMIO writes to <code>rgb_led_write</code>.</p>
-          <pre><code class="language-c" data-trim>switch (offset) {
+          <section data-duration="45" data-stage="hardware" data-speaker="René">
+            <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>A register write becomes a callback</h2>
+            <p class="muted"><code>rgb_led_init</code> connects MMIO writes to <code>rgb_led_write</code>.</p>
+            <pre><code class="language-c" data-trim>switch (offset) {
 case RGB_LED_REG_RED:
     s-&gt;red = value &amp; 0xff;
     break;
@@ -464,14 +501,14 @@ case RGB_LED_REG_APPLY:
     }
     break;
 }</code></pre><p class="snippet">Essential excerpt · surrounding setup and error handling omitted</p>
-          <aside class="notes"><p>45 seconds · 07:45–08:30 cumulative.</p><p>QEMU dispatches bus writes by offset. The state is a C structure. Show RED and APPLY. GREEN and BLUE follow the same pattern.</p></aside>
-        </section>
+            <aside class="notes"><p>45 seconds · 07:45–08:30 cumulative.</p><p>QEMU dispatches bus writes by offset. The state is a C structure. Show RED and APPLY. GREEN and BLUE follow the same pattern.</p></aside>
+          </section>
 
-        <section data-duration="30" data-stage="hardware" data-speaker="René">
-          <p class="eyebrow">Our virtual hardware</p>
-          <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
-          <h2><code>rgb_led_apply</code> commits the color</h2>
-          <pre><code class="language-c" data-trim>static void rgb_led_apply(RGBLedState *s)
+          <section data-duration="30" data-stage="hardware" data-speaker="René">
+            <p class="eyebrow">Our virtual hardware</p>
+            <div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div>
+            <h2><code>rgb_led_apply</code> commits the color</h2>
+            <pre><code class="language-c" data-trim>static void rgb_led_apply(RGBLedState *s)
 {
     s-&gt;applied_red = s-&gt;red;
     s-&gt;applied_green = s-&gt;green;
@@ -480,8 +517,9 @@ case RGB_LED_REG_APPLY:
     printf("rgb-led: apply RGB(%u, %u, %u)\n",
            s-&gt;red, s-&gt;green, s-&gt;blue);
 }</code></pre>
-          <p>Copy the three prepared values, then send the new color to the demo viewer.</p>
-          <aside class="notes"><p>30 seconds · 08:30–09:00 cumulative.</p><p>Writing 1 to APPLY calls this function. The three applied fields hold the displayed color. The last two calls publish it via the Unix socket and print it in the QEMU console.</p></aside>
+            <p>Copy the three prepared values, then send the new color to the demo viewer.</p>
+            <aside class="notes"><p>30 seconds · 08:30–09:00 cumulative.</p><p>Writing 1 to APPLY calls this function. The three applied fields hold the displayed color. The last two calls publish it via the Unix socket and print it in the QEMU console.</p></aside>
+          </section>
         </section>
 
         <section data-duration="15" data-stage="environment" data-speaker="René">
