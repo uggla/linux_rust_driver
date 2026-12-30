@@ -1,2 +1,3 @@
 .build/
-slides/linux_rust_drivers.png
+slides/pres_rust_drv/linux_rust_drivers.png
+slides/pres_rust_drv_solo/linux_rust_drivers.png

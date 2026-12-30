@@ -87,7 +87,7 @@ Initialize all three submodules from the repository root with
 `git submodule update --init`. Project-specific changes are kept in the
 source files, templates, and patches of the main repository.
 
-## Build the presentation
+## Run the presentation
 
 Run all of the following commands from the **repository root**. The
 presentation is in English, includes demonstration notes, and uses Reveal.js.
@@ -98,22 +98,14 @@ git submodule update --init
 make slides
 ```
 
-`make slides` generates `slides/index.html` from
-`slides/templates/index.html`. To serve the presentation and rebuild it
-whenever the source changes, run:
+`make slides` serves the original presentation and rebuilds it whenever its
+template changes. Open [http://localhost:8000/slides/pres_rust_drv/](http://localhost:8000/slides/pres_rust_drv/).
 
-```sh
-make slides-serve
-```
-
-Then open [http://localhost:8000/slides/](http://localhost:8000/slides/).
-
-The solo version is located in `pres_rust_drv_solo/`. Use `make slides-solo`
-to build it or `make slides-solo-serve` to serve it at
-[http://localhost:8000/pres_rust_drv_solo/](http://localhost:8000/pres_rust_drv_solo/).
+Use `make slides-solo` to serve the solo version with automatic rebuilds at
+[http://localhost:8000/slides/pres_rust_drv_solo/](http://localhost:8000/slides/pres_rust_drv_solo/).
 
 To export the original presentation as a PDF, also install Podman and `curl`.
-Keep its server running and execute the following commands in a second
+Keep `make slides` running and execute the following commands in a second
 terminal:
 
 ```sh
@@ -122,7 +114,15 @@ make slides-pdf
 ```
 
 The first command builds the container image used for the export. The second
-produces `slides/linux_rust_drivers.pdf`.
+produces `slides/pres_rust_drv/linux_rust_drivers.pdf` and
+`slides/pres_rust_drv/linux_rust_drivers.png`.
+
+For the solo version, keep `make slides-solo` running and execute
+`make slides-solo-pdf` in a second terminal. It uses the same container image
+and produces `slides/pres_rust_drv_solo/linux_rust_drivers.pdf` and
+`slides/pres_rust_drv_solo/linux_rust_drivers.png`.
+If you set `HOST` or `PORT` to serve either presentation, use the same values
+for its PDF export.
 
 ### Read solo speaker notes on a phone
 
@@ -130,7 +130,7 @@ Connect the phone and PC to the same trusted local network. Replace
 `192.168.1.42` with the PC's local IP address when starting the server.
 
 ```sh
-HOST=192.168.1.42 make slides-solo-serve
+HOST=192.168.1.42 make slides-solo
 ```
 
 If the PC uses the Fedora `FedoraWorkstation` firewalld zone, this command
@@ -140,7 +140,7 @@ allows TCP port 8000 for 10 minutes.
 sudo firewall-cmd --zone=FedoraWorkstation --add-port=8000/tcp --timeout=10m
 ```
 
-On the phone, open the [solo presentation with speaker notes](http://192.168.1.42:8000/pres_rust_drv_solo/?showNotes=true&scrollActivationWidth=false),
+On the phone, open the [solo presentation with speaker notes](http://192.168.1.42:8000/slides/pres_rust_drv_solo/?showNotes=true&scrollActivationWidth=false),
 using the same PC address. The phone navigates the slides independently of
 the projection.
 
@@ -149,8 +149,8 @@ the projection.
 | Directory | Contents and purpose |
 | --- | --- |
 | `docs/` | Guide to building, validating, and demonstrating the six driver stages. |
-| `slides/` | Original presentation template, generated HTML, styles, images, and exports. Edit `slides/templates/index.html`. |
-| `pres_rust_drv_solo/` | Solo presentation template, generated HTML, styles, and images. Edit `pres_rust_drv_solo/templates/index.html`. |
+| `slides/pres_rust_drv/` | Original presentation template, generated HTML, styles, images, and exports. Edit `slides/pres_rust_drv/templates/index.html`. |
+| `slides/pres_rust_drv_solo/` | Solo presentation template, generated HTML, styles, images, and exports. Edit `slides/pres_rust_drv_solo/templates/index.html`. |
 | `reveal.js/` | Submodule containing the presentation engine and its plugins. |
 | `build_pdf/` | Container and scripts used to export the presentation as a PDF. |
 | `device/` | QEMU virtual RGB device source: registers, fade timer, and IRQ. |

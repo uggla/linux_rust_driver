@@ -38,14 +38,15 @@ def build(slides: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--deck", choices=("slides", "pres_rust_drv_solo"), default="slides")
+    parser.add_argument("--deck", choices=("pres_rust_drv", "pres_rust_drv_solo"), default="pres_rust_drv")
     parser.add_argument("--watch", action="store_true", help="rebuild on changes")
     parser.add_argument("--build-only", action="store_true", help="build and exit")
     args = parser.parse_args()
 
     os.chdir(ROOT)
     check_tools()
-    slides = ROOT / args.deck
+    deck_path = Path("slides") / args.deck
+    slides = ROOT / deck_path
     build(slides)
     if args.build_only:
         return 0
@@ -57,7 +58,7 @@ def main() -> int:
     try:
         handler = http.server.SimpleHTTPRequestHandler
         with ReuseTCPServer((HOST, PORT), handler) as server:
-            print(f"Serving at http://{HOST}:{PORT}/{args.deck}/", flush=True)
+            print(f"Serving at http://{HOST}:{PORT}/{deck_path.as_posix()}/", flush=True)
             server.serve_forever()
     finally:
         if watcher is not None:

@@ -7,8 +7,8 @@
     <meta name="author" content="René Ribaud" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 
-    <link rel="stylesheet" href="../reveal.js/dist/reveal.css" />
-    <link rel="stylesheet" href="../reveal.js/dist/theme/beige.css" />
+    <link rel="stylesheet" href="../../reveal.js/dist/reveal.css" />
+    <link rel="stylesheet" href="../../reveal.js/dist/theme/beige.css" />
     <link rel="stylesheet" href="css/stackoverflow-light.css" />
 
     <style>
@@ -203,7 +203,7 @@
               </div>
           </div>
 
-          <aside class="notes"><p>25 seconds · 00:25–00:50 cumulative.</p><p>Introduce yourself, then continue with the Macintosh story on the next slide.</p><p>The speaker portrait was edited from the existing photo with the built-in image_gen tool. Original files are retained. Prompt set: pres_rust_drv_solo/images/scientists-prompts.txt.</p></aside>
+          <aside class="notes"><p>25 seconds · 00:25–00:50 cumulative.</p><p>Introduce yourself, then continue with the Macintosh story on the next slide.</p><p>The speaker portrait was edited from the existing photo with the built-in image_gen tool. Original files are retained. Prompt set: slides/pres_rust_drv_solo/images/scientists-prompts.txt.</p></aside>
         </section>
 
         <section data-duration="35" data-stage="intro" data-speaker="René">
@@ -854,6 +854,7 @@ if (elapsed == s-&gt;duration_ms) {
             <li><strong>When the fade ends.</strong> The device raises an interrupt. Linux wakes a kernel thread to run the driver’s function.</li>
             <li><strong>In the IRQ thread.</strong> The driver records that the fade is complete and wakes Python if it is waiting.</li>
           </ol>
+          <p class="muted">The driver relays the fade request.</p>
           <aside class="notes"><p>45 seconds · 31:30–32:15 cumulative.</p><p>When the driver registers, it tells Linux which function to call when the device raises an interrupt. During the fade, the device works independently and Python can sleep in <code>WAIT</code>. When the interrupt arrives, Linux runs the driver code in a kernel thread.</p></aside>
         </section>
 
@@ -924,11 +925,11 @@ grep rgb /proc/interrupts</code></pre>
     </div>
 
     <script type="module">
-      import Reveal from "../reveal.js/dist/reveal.esm.js";
-      import Markdown from "../reveal.js/plugin/markdown/markdown.esm.js";
-      import Notes from "../reveal.js/plugin/notes/notes.esm.js";
-      import Highlight from "../reveal.js/plugin/highlight/highlight.esm.js";
-      import Zoom from "../reveal.js/plugin/zoom/zoom.esm.js";
+      import Reveal from "../../reveal.js/dist/reveal.esm.js";
+      import Markdown from "../../reveal.js/plugin/markdown/markdown.esm.js";
+      import Notes from "../../reveal.js/plugin/notes/notes.esm.js";
+      import Highlight from "../../reveal.js/plugin/highlight/highlight.esm.js";
+      import Zoom from "../../reveal.js/plugin/zoom/zoom.esm.js";
 
       const deck = new Reveal({
         plugins: [Markdown, Notes, Highlight, Zoom],

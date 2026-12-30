@@ -8,9 +8,8 @@ RUN uv pip install playwright --system \
     && chmod -Rf 777 "$PLAYWRIGHT_BROWSERS_PATH"
 
 RUN useradd -m presenter
-COPY gen_pdf.py /home/presenter/gen_pdf.py
-RUN chown presenter:presenter /home/presenter/gen_pdf.py
+COPY gen_pdf.py /usr/local/bin/gen_pdf.py
 
-WORKDIR /home/presenter
+ENV XDG_CONFIG_HOME=/tmp/chrome-config XDG_DATA_HOME=/tmp/chrome-data
 USER presenter
-ENTRYPOINT ["python", "gen_pdf.py"]
+ENTRYPOINT ["python", "/usr/local/bin/gen_pdf.py"]
