@@ -94,6 +94,23 @@
       .reveal .demo-rhythm-lines { margin:0; font-size:1.12em; font-weight:bold; }
       .rgb-reveal { display:flex; align-items:center; justify-content:center; gap:24px; }
       .rgb-reveal .demo-commands { flex:1; min-width:0; }
+      .demo-commands .copy-command { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px; }
+      .copy-command + .copy-command { margin-top:4px; }
+      .reveal .copy-command pre { margin:0; }
+      .reveal .copy-command-prefix { margin:0 0 4px; }
+      .reveal .copy-command code,.reveal .copy-command-prefix code { padding:8px 16px; }
+      .irq-checks { margin-top:12px; }
+      .reveal .irq-checks pre { font-size:14px; }
+      .copy-command-button { position:relative; width:36px; height:36px; border:1px solid #8a9e90; border-radius:6px; background:#f6faf7; color:#276749; cursor:pointer; }
+      .copy-command-button:hover,.copy-command-button:focus-visible { background:#e2efe5; outline:2px solid currentColor; outline-offset:2px; }
+      .copy-command-button::before,.copy-command-button::after { content:""; position:absolute; width:10px; height:12px; border:1px solid currentColor; border-radius:2px; background:inherit; }
+      .copy-command-button::before { top:9px; left:10px; }
+      .copy-command-button::after { top:13px; left:14px; }
+      .copy-status { display:block; min-height:1.3em; margin-top:4px; color:#276749; font-size:.55em; text-align:left; }
+      @media print {
+        .demo-commands .copy-command { grid-template-columns:1fr; }
+        .copy-command-button,.copy-status { display:none; }
+      }
       .reveal .rgb-reveal > .rgb-mascot { flex:0 0 142px; width:142px; height:142px; margin:0; object-fit:contain; }
       .rgb-mascot-crop { position:relative; flex:0 0 142px; height:142px; overflow:hidden; border-radius:12px; }
       .reveal .rgb-mascot-crop img { position:absolute; top:0; left:0; width:300%; max-width:none; max-height:none; margin:0; }
@@ -425,10 +442,19 @@ enum {
         <section data-duration="90" data-stage="hardware" data-speaker="René" class="demo" data-demo="hardware">
           <p class="eyebrow">Our virtual hardware</p><div class="route" aria-label="Execution worlds"><span class="user">User space</span><span class="kernel">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · Talk directly to registers</h2>
           <div class="rgb-reveal">
-            <pre><code class="language-shell" data-trim>devmem 0x090d0000 32 0xff
+            <div class="demo-commands">
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>devmem 0x090d0000 32 0xff
 devmem 0x090d0004 32 0x00
-devmem 0x090d0008 32 0x00
-devmem 0x090d000c 32 0x01</code></pre>
+devmem 0x090d0008 32 0x00</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy RGB register writes" title="Copy RGB register writes"></button>
+              </div>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>devmem 0x090d000c 32 0x01</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy APPLY command" title="Copy APPLY command"></button>
+              </div>
+              <span class="copy-status" role="status"></span>
+            </div>
             <div class="rgb-mascot-crop row-2">
               <img src="images/rgb-mascot-sheet.png" alt="The red LED mascot with sparks">
             </div>
@@ -689,11 +715,17 @@ Some((
         <section data-duration="120" data-stage="01" data-speaker="René" class="demo" data-demo="01">
           <p class="eyebrow">Stage 01 · Character device</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware">Hardware</span></div><h2>Demo · Linux receives the color</h2>
           <div class="rgb-reveal">
-            <pre><code class="language-shell" data-trim>modprobe rgb
+            <div class="demo-commands">
+              <pre class="copy-command-prefix"><code class="language-shell" data-trim>modprobe rgb
 lsmod
 major=$(awk &#x27;$2 == &quot;rgb&quot; { print $1 }&#x27; /proc/devices)
-mknod /dev/rgb c &quot;$major&quot; 0
-echo "00FF00" &gt; /dev/rgb</code></pre>
+mknod /dev/rgb c &quot;$major&quot; 0</code></pre>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>echo "00FF00" &gt; /dev/rgb</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy color write command" title="Copy color write command"></button>
+              </div>
+              <span class="copy-status" role="status"></span>
+            </div>
             <div class="rgb-mascot-crop col-2">
               <img src="images/rgb-mascot-sheet.png" alt="The red LED mascot sitting down">
             </div>
@@ -753,9 +785,21 @@ unsafe {
         <section data-duration="105" data-stage="02" data-speaker="René" class="demo" data-demo="02">
           <p class="eyebrow">Stage 02 · MMIO</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The write reaches hardware</h2>
           <div class="rgb-reveal">
-            <pre><code class="language-shell" data-trim>rmmod rgb
-insmod /root/rgb-02.ko
-echo "00FF00" &gt; /dev/rgb</code></pre>
+            <div class="demo-commands">
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>rmmod rgb</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy module removal command" title="Copy module removal command"></button>
+              </div>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>insmod /root/rgb-02.ko</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy module insertion command" title="Copy module insertion command"></button>
+              </div>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>echo "00FF00" &gt; /dev/rgb</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy color write command" title="Copy color write command"></button>
+              </div>
+              <span class="copy-status" role="status"></span>
+            </div>
             <div class="rgb-mascot-crop col-3">
               <img src="images/rgb-mascot-sheet.png" alt="The LED mascot celebrating with both arms raised">
             </div>
@@ -796,15 +840,27 @@ match cmd {
         <section data-duration="105" data-stage="04" data-speaker="René" class="demo" data-demo="04">
           <p class="eyebrow">Stage 04 · Synchronous ioctl</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The application waits</h2>
           <div class="rgb-reveal">
-            <pre><code class="language-shell" data-trim>rmmod rgb
-insmod /root/rgb-04.ko
-time python3 /root/rgb_ioctl_cycle.py /dev/rgb</code></pre>
+            <div class="demo-commands">
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>rmmod rgb</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy module removal command" title="Copy module removal command"></button>
+              </div>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>insmod /root/rgb-04.ko</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy module insertion command" title="Copy module insertion command"></button>
+              </div>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>python3 /root/rgb_ioctl_cycle.py /dev/rgb</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy Python cycle command" title="Copy Python cycle command"></button>
+              </div>
+              <span class="copy-status" role="status"></span>
+            </div>
             <div class="rgb-mascot-crop col-2 row-2">
               <img src="images/rgb-mascot-sheet.png" alt="The LED mascot">
             </div>
           </div>
           <p>Observe: R → G → B, then Python returns (~3 s).</p>
-          <aside class="notes"><p>105 seconds · 25:15–27:00 cumulative.</p><p>PREP: copy driver/rgb_ioctl_cycle.py to /root before the talk. Ask for a prediction, run, interpret the time output. FALLBACK: explain the expected three-second return shown here. Aim for 105s. A kernel workqueue can run the cycle asynchronously (stage 05 in the repository). Next, give the operation to the hardware itself.</p></aside>
+          <aside class="notes"><p>105 seconds · 25:15–27:00 cumulative.</p><p>PREP: copy driver/rgb_ioctl_cycle.py to /root before the talk. Ask for a prediction, run the command, and watch for the shell prompt after the color cycle. FALLBACK: explain the expected three-second return shown here. Aim for 105s. A kernel workqueue can run the cycle asynchronously (stage 05 in the repository). Next, give the operation to the hardware itself.</p></aside>
         </section>
 
         <section data-duration="60" data-stage="06" data-speaker="René">
@@ -875,14 +931,35 @@ self.done.notify_all();</code></pre><p class="snippet">Essential excerpt · surr
           <p class="eyebrow">Stage 06 · Hardware + IRQ</p><div class="route" aria-label="Execution worlds"><span class="user active">User space</span><span class="kernel active">Linux kernel</span><span class="hardware active">Hardware</span></div><h2>Demo · The hardware wakes the application</h2>
           <div class="rgb-reveal">
             <div class="demo-commands">
-              <pre><code class="language-shell" data-trim>rmmod rgb
-insmod /root/rgb-06.ko
-python3 /root/rgb_ioctl_fade.py --duration-ms 10000</code></pre>
-              <pre style="font-size:15px;"><code class="language-shell" data-trim># Second guest terminal: Python state during the fade
-grep &#x27;^State:&#x27; &quot;/proc/$(ps | awk &#x27;/[r]gb_ioctl_fade/ {print $1; exit}&#x27;)/status&quot;
-# IRQ thread state
-grep &#x27;^State:&#x27; &quot;/proc/$(ps | awk &#x27;/[i]rq\/[0-9]+-rgb/ {print $1; exit}&#x27;)/status&quot;
-grep rgb /proc/interrupts</code></pre>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>rmmod rgb</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy module removal command" title="Copy module removal command"></button>
+              </div>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>insmod /root/rgb-06.ko</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy module insertion command" title="Copy module insertion command"></button>
+              </div>
+              <div class="copy-command">
+                <pre><code class="language-shell" data-trim>python3 /root/rgb_ioctl_fade.py --duration-ms 10000</code></pre>
+                <button class="copy-command-button" type="button" aria-label="Copy Python fade command" title="Copy Python fade command"></button>
+              </div>
+              <div class="irq-checks">
+                <pre class="copy-command-prefix"><code class="language-shell" data-trim># Second guest terminal: Python state during the fade</code></pre>
+                <div class="copy-command">
+                  <pre><code class="language-shell" data-trim>grep &#x27;^State:&#x27; &quot;/proc/$(ps | awk &#x27;/[r]gb_ioctl_fade/ {print $1; exit}&#x27;)/status&quot;</code></pre>
+                  <button class="copy-command-button" type="button" aria-label="Copy Python process state command" title="Copy Python process state command"></button>
+                </div>
+                <pre class="copy-command-prefix"><code class="language-shell" data-trim># IRQ thread state</code></pre>
+                <div class="copy-command">
+                  <pre><code class="language-shell" data-trim>grep &#x27;^State:&#x27; &quot;/proc/$(ps | awk &#x27;/[i]rq\/[0-9]+-rgb/ {print $1; exit}&#x27;)/status&quot;</code></pre>
+                  <button class="copy-command-button" type="button" aria-label="Copy IRQ thread state command" title="Copy IRQ thread state command"></button>
+                </div>
+                <div class="copy-command">
+                  <pre><code class="language-shell" data-trim>grep rgb /proc/interrupts</code></pre>
+                  <button class="copy-command-button" type="button" aria-label="Copy interrupt count command" title="Copy interrupt count command"></button>
+                </div>
+              </div>
+              <span class="copy-status" role="status"></span>
             </div>
             <img class="rgb-mascot" src="images/rgb-mascot-autonomous.png" alt="The LED mascot turns its own dimmer knob and gives a thumbs-up">
           </div>
@@ -930,6 +1007,43 @@ grep rgb /proc/interrupts</code></pre>
       import Notes from "../../reveal.js/plugin/notes/notes.esm.js";
       import Highlight from "../../reveal.js/plugin/highlight/highlight.esm.js";
       import Zoom from "../../reveal.js/plugin/zoom/zoom.esm.js";
+
+      async function copyCommand(text) {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        const focused = document.activeElement;
+        document.body.append(field);
+        try {
+          field.select();
+          if (!document.execCommand("copy")) {
+            throw new Error("Copy failed");
+          }
+        } finally {
+          field.remove();
+          focused?.focus();
+        }
+      }
+
+      for (const button of document.querySelectorAll(".copy-command-button")) {
+        button.addEventListener("click", async () => {
+          const code = button.closest(".copy-command").querySelector("code");
+          const status = button.closest(".demo-commands").querySelector(".copy-status");
+          status.textContent = "";
+          try {
+            await copyCommand(code.textContent.trim());
+            status.textContent = "Copied.";
+          } catch {
+            status.textContent = "Copy failed. Select and copy the command manually.";
+          }
+        });
+      }
 
       const deck = new Reveal({
         plugins: [Markdown, Notes, Highlight, Zoom],
