@@ -14,6 +14,7 @@
     <style>
       :root { --user:#2b6cb0; --kernel:#805ad5; --hardware:#c05621; }
       .reveal { font-family:Arial,Helvetica,sans-serif; font-size:32px; color:#25282c; }
+      .reveal img.inline-emoji { width:1em; height:1em; margin:0; vertical-align:-.12em; }
       .reveal .snowcamp-sponsors .slide-background-content { transform:scale(.92); }
       @media screen and (max-width:700px) {
         .reveal.show-notes { max-height:30vh; max-height:30dvh; }
@@ -31,7 +32,6 @@
       .reveal .ioctl-c-example { font-size:.8em; }
       .ioctl-command { position:relative; border-bottom:2px solid #6944b6; }
       .ioctl-command small { position:absolute; top:100%; left:0; width:100%; color:#6944b6; font: bold .58em/1.1 Arial, Helvetica, sans-serif; text-align:center; }
-      .reveal .registration-boundary { font-size:.65em; margin:14px 0 0; text-align:left; }
       .reveal section img { border:0; box-shadow:none; background:transparent; }
       .reveal table { font-size:.77em; }
       .reveal th,.reveal td { padding:.35em .55em; }
@@ -226,7 +226,7 @@
           <h2>Software can move something.</h2>
           <p>A motorized Mac disk drive.</p>
           <img class="floppy-ejection" src="images/eject.gif" alt="The cursor selects Eject in the Macintosh Finder, then the floppy disk slides out of the drive.">
-          <p>As a child, this blew my mind. <span role="img" aria-label="Mind blown">🤯</span></p>
+          <p>As a child, this blew my mind. <img class="inline-emoji" src="images/mind-blown.png" alt="Mind blown"></p>
           <aside class="notes"><p>35 seconds · 00:50–01:25 cumulative.</p><p>Tell the childhood story while pointing out the two moments in the GIF: choosing Eject on screen and seeing the disk move. The animation illustrates the mechanism. Then I grew up and learned that drivers make this possible.</p></aside>
         </section>
 
@@ -650,10 +650,6 @@ unsafe { bindings::cdev_init(cdev_ptr, ptr::from_ref(&amp;*fops)) };
 let add_result =
     to_result(unsafe { bindings::cdev_add(cdev_ptr, dev, 1) });</code></pre>
           <p class="snippet">Excerpts from RgbModule::init · device allocation and rollback omitted</p>
-          <p class="registration-boundary">
-            <strong>Rust → C:</strong> The bindings call Linux’s C API. We must follow the kernel’s rules for pointers and lifetimes.<br>
-            <strong>C → Rust:</strong> Linux calls <code>rgb_open</code> and <code>rgb_write</code>. They can use Rust ownership and safe abstractions such as <code>UserSlice</code> for copying input.
-          </p>
           <aside class="notes"><p>60 seconds · 12:05–13:05 cumulative.</p><p>Point to <code>bindings::</code> and <code>unsafe</code>. We use Rust bindings to call the Linux kernel’s C API. That crossing is FFI (Foreign Function Interface). The Rust compiler relies on us to uphold the C API’s requirements, such as valid pointers and a callback table that stays alive. We reserve the device number, attach the callbacks, then register the character device.</p><p>Follow the bytes into the write callback.</p></aside>
         </section>
 
